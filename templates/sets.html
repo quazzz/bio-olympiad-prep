@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Aastakäigud — Bioloogiaolümpiaad{% endblock %}
+
+{% block content %}
+<section class="sets">
+  <h1>Aastakäigud</h1>
+  <p>Vali, millise aasta piirkonnavooru küsimustikku soovid harjutada. Uue aastakäigu saab lisada
+     <a href="{{ url_for('import_set') }}">siit ühe PDF-lingi abil</a>.</p>
+
+  <div class="set-list">
+    {% for s in sets_info %}
+      <div class="set-card {% if s.id == active_id %}set-card-active{% endif %}">
+        <div class="set-card-main">
+          <h3>{{ s.meta.label }}</h3>
+          <p class="set-meta">
+            {{ s.num_questions }} küsimust ·
+            {% if s.has_answer_key %}
+              <span class="tag tag-good">vastuste võti olemas</span>
+            {% else %}
+              <span class="tag tag-warn">vastuste võti puudub</span>
+            {% endif %}
+          </p>
+          {% if s.meta.questions_source_url %}
+            <p class="set-source"><a href="{{ s.meta.questions_source_url }}" target="_blank" rel="noopener">küsimuste PDF ↗</a>
+            {% if s.meta.answer_key_source_url %}
+              · <a href="{{ s.meta.answer_key_source_url }}" target="_blank" rel="noopener">vastuste PDF ↗</a>
+            {% endif %}
+            </p>
+          {% endif %}
+        </div>
+        <div class="set-card-action">
+          {% if s.id == active_id %}
+            <span class="btn btn-active" aria-disabled="true">Aktiivne</span>
+          {% else %}
+            <form method="post" action="{{ url_for('select_set', set_id=s.id) }}">
+              <button type="submit" class="btn">Vali see</button>
+            </form>
+          {% endif %}
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="cta-row">
+    <a class="btn btn-primary" href="{{ url_for('import_set') }}">+ Impordi uus aastakäik</a>
+  </div>
+</section>
+{% endblock %}

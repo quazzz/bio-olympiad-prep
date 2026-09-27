@@ -1,0 +1,516 @@
+Eesti koolinoorte 65. bioloogiaolümpiaad
+Piirkonnavooru küsimustik gümnaasiumile
+
+Eesnimi: ............................................................................
+Perekonnanimi: ..............................................................
+
+Kool: ................................................................................
+Klass: ...............................................................................
+
+Õpetaja: ..........................................................................
+
+Teie ees on valikvastustega küsimustik, milles on kokku 50 küsimust. Iga õige vastus annab 1 punkti.
+Vale vastus miinuspunkte ei anna. Kõigile küsimustele õigesti vastamine annab kokku 50 punkti.
+NB! Igale küsimusele on ainult üks õige vastus.
+Enne vastama asumist pead end sisse logima TÜ olümpiaadide kodulehel. Selleks sisesta vastavale väljale
+eelnevalt TÜ teaduskooli bioloogiaolümpiaadiks registreerimisel saadud kood. Märgi registreerimislehel
+ära oma nimi, kool ja klass.
+Küsimustele vastamisel tee arvutis õigesse lahtrisse vajalik märge. Küsimustikku täites võid teha ka
+parandusi ja liikuda küsimuste vahel edasi-tagasi.
+Lõplikud vastused kinnita töö lõpus „linnukesega" vastavas lahtris. Seejärel pole enam võimalik
+küsimustiku täitmise/parandamise juurde tagasi pöörduda.
+Küsimustele vastamiseks on aega 120 min.
+Jõudu tööle!
+
+I Rakubioloogia ja biokeemia
+
+Küsimus 1
+Spermatotsüüdid on mõnevõrra erandlikud rakud, kuna kasutavad peamise energiaallikana glükoosi
+asemel teist energiarikast molekuli. Milline järgmistest ühenditest on peamine spermatotsüütide
+energiaallikas?
+A. Mannoos
+B. Fruktoos
+C. ω-6 rasvhapped
+D. Glütserüültristearaat
+E. Aspartaam
+
+Küsimus 2
+Interfaasis paikneb DNA tuumas peamiselt eukromatiinina. Eukromatiinilt toimuv transkriptsioon
+põhjustab DNA keerdumist transkribeeriva polümeraasi suhtes, mistõttu tekib torsionaalne pingestus.
+Sellise pingestumise tõttu tekivad DNA-sse negatiivsed ja positiivsed superspiraalid (vt joonis).
+Negatiivsed superspiraalid soodustavad ja positiivsed takistavad DNA lahti keerdumist ja seega ka
+replikatsiooni ja transkriptsiooni alustamist. Seega on raku funktsioneerimiseks väga oluline eemaldada
+torsionaalset pingestumist ning positiivseid superspiraale.
+Milline ensüüm viib läbi DNA positiivsete superspiraalide eemaldamist?
+A. Ligaas
+B. DNA praimaas
+C. Helikaas
+D. Topoisomeraas II
+E. Telomeraas
+
+Küsimus 3
+Milline järgnevatest väidetest on tõene?
+A. Kloonimiseks vajalik sügoot saadakse munaraku geneetilise materjali viimisel somaatilisse rakku, kust
+on eemaldatud geneetiline materjal
+B. Kloonimisel saadud järglane on genotüübi poolest identne munaraku doonoriga
+C. Kloonimisel saadud järglane on fenotüübi poolest identne somaatilise raku doonoriga
+D. Kloonimisel saadud järglase maksimaalne eluiga on oluliselt lühem kui kummagi raku doonori eluiga
+E. Mitte ükski ülaltoodud
+
+Küsimus 4
+Millisesse ribosoomi saiti seondub aminohappega seotud tRNA molekul?
+A. A-saiti
+B. Q-saiti
+C. P-saiti
+D. E-saiti
+E. Mitte ükski ülaltoodutest
+
+Küsimus 5
+Milline neist molekulidest ei sisalda adenosiinijääki?
+A. Koensüüm A
+B. NADH
+C. FMNH2
+D. ATP
+E. Ado-Met
+
+Küsimus 6
+Kuidas nimetatakse protsessi, kus RNA-d matriitsina kasutades sünteesitakse vastav DNA?
+A. Translatsioon
+B. Pöördtranskriptsioon
+C. Replikatsioon
+D. Pöördtranslatsioon
+E. Transkriptsioon
+
+Küsimus 7
+Milline on üheahelaline RNA molekul, mis seondub üheahelalise DNA molekuliga, mille järjestus on 5'-
+AATCGATCGTAGA-3'?
+A. 5'-UUAGCUAGCAUCU-3'
+B. 5'-TTAGCTAGCATCT-3'
+C. 3'-UUAGCUAGCAUCU-5'
+D. 3'-AATCGATCGTAGA-5'
+E. 3'-AAUCGAUCGUAGA-5'
+
+Küsimus 8
+Milline järgnevatest väidetest tRNA-de kohta on väär?
+A. tRNA-d transpordivad aminohappeid rakutuuma
+B. tRNA-d sisaldavad palju modifitseeritud nukleotiide
+C. tRNA-d sisenevad translatsioonil ribosoomi
+D. tRNA-de osa on antikoodon
+E. Üks tRNA võib seonduda mRNA-l mitmele erinevale järjestusele
+
+Küsimus 9
+Inimesele ohtlik patogeenne bakter Acinetobacter baumannii jaguneb toitaineterikkas keskkonnas
+kasvades ligikaudu iga 40 minuti järel. Kui piirkonnavooru alguses satub sellistesse tingimustesse 10-
+rakuline algpopulatsioon, siis kui palju võiks söötmes olla rakke pärast 2-tunnise võistluse möödumist?
+A. 16
+B. 40
+C. 80
+D. 160
+E. 105
+
+Küsimus 10
+Kuidas aitab genoomide sekveneerimine kaasa antibiootikumiresistentsete bakterite tuvastamisele?
+A. Võimaldab otsida bakterite genoomidest resistentsusega seotud geene ja mutatsioone
+B. Võimaldab võrrelda bakterite kasvukiiruste erinevusi - kiiremini kasvavad bakterid on resistentsemad
+C. Võimaldab määrata patsiendi genoomis esinevad mutatsioonid, mille tõttu patsient on antibiootikumile
+resistentne
+D. Võimaldab mõõta resistentsuse kujunemise tõenäosust
+E. Võimaldab otsida patsiendi genoomist antibiootikumide sünteesi eest vastutavaid geene
+
+Küsimus 11
+Mitokondrite metabolismi uurimisel isoleeriti mitokondrid ja lisati nad 0,4 M sahharoosilahusesse.
+Sahharoosilahust kasutati järgnevaks:
+A. Sahharoos oli respiratoorne substraat
+B. Keskkonna pH puhverdamiseks
+C. Sahharoos oli Krebsi tsükli süsinikuallikas
+D. Sahharoos takistas mitokondrite osmootset lüüsi
+E. Sahharoos tagas lahuse onkootse rõhu
+
+Küsimus 12
+Escherichia coli on Gram-negatiivne batsill, kes elab paljude imetajate soolestikus. Milline bakter on E.
+coli?
+A. Pulkbakter
+B. Kerabakter
+C. Treponeem
+D. Spiroheed
+E. Kruvibakter
+
+Küsimus 13
+Milline järgnevatest EI OLE pärmiraku osa?
+A. Rakukest
+B. Mitokonder
+C. Vibur
+D. Vakuool
+E. Rakutuum
+
+Küsimus 14
+Joonisel on kujutatud koodipäike. See kirjeldab mRNA koodonite vastavust aminohapetega valgusünteesi
+käigus. Järgnevalt on antud DNA kodeeriva ahela järjestus 5'-3' suunas. Missugune aminohappejärjestus
+sellele vastab?
+5'- CAA GGC CGT ACA AAG GGA ACA TCC ACA CTC-3'
+A. NRCTEGTPTL
+B. VAPACFPCE
+C. QGRTKGTSTL
+D. LTSTGKTRGQ
+E. ECGCSLCTAL
+
+Küsimus 15
+Imetaja loote jäsemete arengus on oluline:
+A. Nekroos
+B. Apoptoos
+C. Netoos
+D. Kõik kolm eelnevat varianti
+E. Mitte ükski
+
+II Evolutsioon ja biosüstemaatika
+
+Küsimus 16
+Kõige liigirikkam imetajate selts on:
+A. Närilised
+B. Käsitiivalised
+C. Kiskjalised
+D. Esikloomalised
+E. Kabjalised
+
+Küsimus 17
+Mis juhtudel võib isendile kahjuliku efektiga alleeli sagedus populatsioonis siiski suureneda?
+1) Alleeli esinemissagedus populatsioonis suureneb juhuse teel
+2) Alleel mõjutab mitut omadust, kuna selle teised omadused on kasulikud, on selle levik loodusliku
+valiku poolt soositud
+3) Kuigi alleeli mõju isendile endale on kahjulik, on see eeliseks kaaslase leidmisel
+4) Suur osa endisest populatsioonist hukkub, ning ellujääjate sekka sattus rohkem seda alleeli
+kandvaid isendeid
+A. 2, 4
+B. 1, 3, 4
+C. 2, 3, 4
+D. 1, 3
+E. 1, 2, 3, 4
+
+III Taimede anatoomia ja füsioloogia
+
+Küsimus 18
+Millisel elusal taimerakul puudub tuum?
+A. Skleriid
+B. Trahhee
+C. Sõeltoru rakk
+D. Trahheiid
+E. Saaterakk
+
+Küsimus 19
+Milline on puutüve ehitus seestpoolt väljapoole?
+1) Maltspuit
+2) Floeem
+3) Kambium
+4) Periderm
+5) Lülipuit
+A. 5, 1, 2, 3, 4
+B. 1, 5, 3, 2, 4
+C. 5, 3, 1, 4, 2
+D. 4, 5, 1, 3, 2
+E. 5, 1, 3, 2, 4
+
+Küsimus 20
+Mis on taimerakkudes esinevate plasmodesmide peamine ülesanne?
+A. Raku turgori tagamine
+B. Rakkudevaheline ainete transport
+C. Plasmolüüs
+D. Kromosoomide jagamine tütarrakkude vahel
+E. Tselluloosi tootmine
+
+Küsimus 21
+Arukask (Betula pendula) on levinuim lehtpuu Eestis. Puul on valge tüvi, mille korkkoes esinevad paiguti
+tumedad lõved. Mis on lõvede ülesanne?
+A. Viljade kandmine
+B. Mimikri
+C. Kaitse parasiitide vastu
+D. Gaasivahetus
+E. Ülesanne puudub, tegu on fastsiatsiooni ehk taimevarre väärarendiga
+
+Küsimus 22
+Päikeselisel päeval tõuseb temperatuur kõrgeks ning seetõttu sulgeb taim oma õhulõhed. Kuidas mõjutab
+õhulõhede sulgumine lehes leiduvate gaaside tasakaalu?
+A. CO₂ ↓, O₂ ↑
+B. CO₂ ↑, O₂ ↓
+C. CO₂ ↓, O₂ ↓
+D. CO₂ ↑, O₂ ↑
+E. Tasakaal ei muutu
+
+Küsimus 23
+Auksiin koguneb taime varjupoolsesse ossa ning põhjustab taime rakukesta lõtvumist. Tänu sellele liigub
+vesi rakku, turgor suureneb, rakud pikenevad ning taim pöörab end päikese poole. Mis nähtusega on
+tegu?
+A. Gravitropism
+B. Fototropism
+C. Fotonast
+D. Fototaksis
+E. Fotokinees
+
+Küsimus 24
+Harilik kurk (Cucumis sativus) on tuntud köögivili. Milline väide hariliku kurgi kohta on vale?
+A. Kurgil on isas- ja emasõied.
+B. Kurk on üheaastane taim.
+C. Kurk on mari.
+D. Kurk kuulub kurgiliste sugukonda.
+E. Kurk on ronitaim ning kasutab ronimiseks köitraagusid.
+
+Küsimus 25
+Millisesse katteseemnetaimede sugukonda kuulub järgneva õie ehitusega taim?
+A. tulikalised
+B. nelgilised
+C. madaralised
+D. ristõielised
+E. nelikõielised
+
+Küsimus 26
+Pildil on aed-õunapuu (Malus domestica) vilja ristlõige. Milline alltoodud väidete kombinatsioon
+kirjeldab aed-õunapuu viljatüüpi ja vilja tekkimist botaanilises mõttes õigesti?
+1) Vili areneb neljatisest õiest.
+2) Vili areneb viietisest õiest.
+3) Vili on õunvili.
+4) Vili on pähkel.
+5) Vili on luuvili.
+6) Vilja söödav osa areneb tupplehtedest.
+7) Vilja söödav osa areneb peamiselt õiepõhjast.
+8) Vilja söödav osa areneb peamiselt sigimikust.
+A. 1, 5, 8
+B. 2, 3, 7
+C. 1, 4, 7
+D. 2, 5, 6
+E. 2, 3, 8
+
+Küsimus 27
+Taimerakkudel on paks ja tugev tsellulooskest. Milliseid erilisi struktuure on vaja, et ainevahetus
+keskkonna ja taimerakkude vahel toimiks?
+A. Mikrotorukesed
+B. Õhulõhed
+C. Poorid
+D. Krüptid
+E. Aukliidused
+
+IV Loomade anatoomia ja füsioloogia
+
+Küsimus 28
+Milline nimetatud taksonitest on kõige algelisem imetaja rühm?
+A. Ainupilulised
+B. Kiskjalised
+C. Kukkurloomad
+D. Käsitiivalised
+E. Tupaialised
+
+Küsimus 29
+Vali selline vastusevariant, mis on korrektne nii imetajate kui ka roomajate kohta:
+A. Mõlemal rühmal esineb epidermis.
+B. Roomajatel ning imetajatel on keskkõrvas kolm luukest.
+C. Teisene kõvasuulagi ja neljakambriline süda on iseloomulik mõlema rühma kõigil liikidel.
+D. Mõlemas rühmas esinevad tuumata erütrotsüüdid ning kaks kuklapõnta.
+E. Alalõualuu koosneb mõlema nimetatud rühma liikidel ühest luust.
+
+Küsimus 30
+Milline järgnevatest kirjeldab kõige paremini kortisooli sekretsiooni ööpäevast rütmi?
+A. Tase tõuseb öö jooksul ja väheneb päeva jooksul
+B. Tase tõuseb hommikul tippu ja seejärel väheneb päeva jooksul
+C. Tase tõuseb päeva jooksul ja on madalaim öösel
+D. Tase on madal öösel ja kõrgeim keskpäeval
+E. Tase püsib ööpäeva vältel stabiilne
+
+Küsimus 31
+Milline järgmistest füsioloogilistest muutustest aitab kõige otsesemalt suurendada hapniku jõudmist
+töötavatesse lihastesse?
+A. Hemoglobiini afiinsuse suurenemine hapniku suhtes kudedes
+B. Südame löögimahu ja südame löögisageduse suurenemine
+C. Vererõhu langus skeletilihaste kapillaarides
+D. Sümpaatilise närvisüsteemi aktiivsuse vähenemine
+E. Hingamissageduse vähenemine koos sügavama sissehingamisega
+
+Küsimus 32
+Milline väide roomajate kohta on õige?
+A. Roomajad on anamnioodid
+B. Kõikide roomajate munad on tugeva kitiinkestaga
+C. Kõikide roomajate hambad paiknevad hambasompudes
+D. Roomajate nahk sisaldab palju näärmeid
+E. Roomajad on parafüleetiline rühm
+
+Küsimus 33
+Kaelkirjakud (Giraffa spp.) on tuntud oma pika kaela ja kirju karvkatte poolest. Milline väide nende
+kohta on õige?
+A. Kaelkirjakud kuuluvad kukkurloomade hulka
+B. Kaelkirjakutel on 7 kaelalüli
+C. Kaelkirjakute laigud on tekkinud melatoniini sünteesi häire tõttu
+D. Kaelkirjakutel on südame parem vatsake paksema seinaga kui vasak vatsake
+E. Kaelkirjakutel on suurema vere mahu tõttu 4 neeru
+
+Küsimus 34
+Milline väide on õige inimeste siseorganite kohta?
+A. Maks paikneb tavaliselt vasakul pool ülakõhus
+B. Suurem osa toitainetest imendub maost
+C. Põrn paikneb tavaliselt vasakul pool alakõhus
+D. Parem kops on mahult suurem kui vasak kops
+E. Inimene ei ole eluvõimeline 1 neeruga
+
+Küsimus 35
+Röntgenpildil on kujutatud tüüpilist luumurdu (vt joonisel, noolega tähistatud) vasaku käe küünarvarre
+alumises osas, randme lähedal. Katkise luu nimi inglise ja ladina keeles on radius. Käsi on pronatsioonis
+(st peopesa jääb alla poole), pildil näed kätt käeselja poolt. Vali õige väide
+Joonis. Vasaku käe radiuse murd.
+A. Tegemist on küünarluu murruga
+B. Tegemist on kodarluu murruga
+C. Tegemist on pindluu murruga
+D. Tegemist on kuuluu murruga
+E. Tegemist on kiiruluu murruga
+
+Küsimus 36
+Milline alltoodud väidetest kirjeldab kõige täpsemalt inimese seedeensüümide talitlust?
+A. Valkude seedimine algab peensooles trüpsiini toimel.
+B. Rasvade emulgeerimine väiksemateks rasvatilkadeks toimub lipaasi toimel kaksteistsõrmiksooles.
+C. Peensooles lagundatakse toitained monomeerideks ja nende imendumine toimub peamiselt jämesooles.
+D. Pepsiin toimib optimaalselt, kui pH on ligikaudu 7.
+E. Süsivesikute seedimine algab suus amülaasi toimel, kuid peatub maos ajutiselt maohappe tõttu.
+
+Küsimus 37
+Joonisel on kujutatud vasaku südamepoole südametsükkel. Tähtedega märgitud kohtades avanevad või
+sulguvad südame hõlmased (ehk atrioventrikulaar-) klapid või poolkuu- (ehk semilunaar-) klapid
+rõhuerinevuste tõttu südame kambrite vahel. Milline väide on õige?
+A. Ajahetkel A avanevad hõlmased klapid
+B. Ajahetkel B avanevad poolkuuklapid
+C. Ajahetkel C sulguvad hõlmased klapid
+D. Ajahetkel D sulguvad poolkuuklapid
+E. Mitte ükski eelnevatest pole korrektne
+
+V Geneetika
+
+Küsimus 38
+Sünnitushaiglas läksid ühispalatis neli last omavahel segi. Olukorra kiireks lahendamiseks otsustati
+katsetada AB0 ja reesusfaktori veregruppide kiirteste. Esimese lapse veregrupp oli A reesuspositiivne. All
+on toodud vanemate veregrupid. Millise paari laps see on?
+Paar 1: Ema A(-), isa B(-)
+Paar 2: Ema B(+), isa B(+)
+Paar 3: Ema A(-), isa A(-)
+Paar 4: Ema AB(+), isa 0(-)
+A. Paar 1
+B. Paar 2
+C. Paar 3
+D. Paar 4
+E. Ei ole võimalik määrata
+
+Küsimus 39
+Millise pärandumistüüp kirjeldab kõige paremini järgneval sugupuul kujutatud tunnust?
+A. Mitokondriaalne pärandumine
+B. Autosoomne retsessiivne
+C. X-liiteline retsessiivne
+D. X-liiteline dominantne
+E. Y-liiteline
+
+Küsimus 40
+Käsitleme inimese silmavärvi teket lihtsustatult ühelookuselise tunnusena, kus pruuni silmavärvi teket
+määrav alleel on dominantne sinise suhtes. Kaks pruunisilmset vanemat said sinisilmse lapse. Milline on
+tõenäosus, et kui sellesse perre sünnib kokku kolm last, siis kõik on sinisilmsed?
+A. 1,56%
+B. 6,25%
+C. 12,5%
+D. 25%
+E. 75%
+
+Küsimus 41
+Oletame, et floksi õievärvi määrab üks lookus, milles esineb kaks erinevat alleeli A ja a. Tumeroosa (AA)
+ja valge (aa) floksiliini ristamisel oli järglaste põlvkond heleroosade õitega. Heleroosade flokside edasisel
+omavahelisel ristamisel saadi 267 tumeroosat, 493 heleroosat ja 245 valget floksi. Mis võib põhjustada
+selliseid lahknemissuhteid?
+A. A alleel on dominantne ja annab punase värvuse
+B. A alleel on semidominantne ja annab koos a alleeliga roosa õievärvuse
+C. Retsessiivse alleeli letaalsus
+D. Selline lahknemissuhte puhul ei ole võimalik, et tunnust määrab ainult üks lookus
+E. A ja C
+
+Küsimus 42
+Meessoost patsient pöördub perearsti poole viljakusprobleemidega. Mees on läbivaatusel pikka kasvu
+ning väikeste munanditega; sperma mikroskoopial ei leita spermatotsüüte. Mehe valgeliblede
+mikroskopeerimisel leitakse rakkudes Barri keha, mis on kinnitunud tuumalaminiinile. Milline väide on
+õige:
+A. Mehel on tõenäoliselt Klinefelteri sündroom (47, XXY)
+B. Mehel on tõenäoliselt Turneri sündroom (45, X0)
+C. Mehel on tõenäoliselt Jakobi sündroom (47, XYY)
+D. Mehel on tõenäoliselt seleeni puudusest tingitud viljatus
+E. Mitte ükski ülatoodutest ei ole õige
+
+VI Ökoloogia ja etoloogia
+
+Küsimus 43
+Kõige liigirikkam kooslus maailmas on
+A. Taigamets
+B. Laialehine mets
+C. Puisniit
+D. Savann
+E. Troopiline vihmamets
+
+Küsimus 44
+Kõige liigirikkam kooslus Eestis on
+A. Rannaniit
+B. Puisniit
+C. Salumets
+D. Vana loodusmets
+E. Rohketoiteline järv
+
+Küsimus 45
+Kõige olulisem parasvöötme lindude hooajalist rännet reguleeriv tegur on:
+A. keskmise õhutemperatuuri muutus
+B. päeva pikkuse muutus
+C. vähenenud toidu kättesaadavus
+D. suurenenud kiskluse surve
+E. sademete hulga hooajaline muutus
+
+Küsimus 46
+Paljastuhnur (Heterocephalus glaber) on mullatuhnurlaste sugukonda kuuluv näriline. Ta on kõigusoojane
+organism, lisaks talub ta väga madalaid õhu hapnikukontsentratsioone ning saab mõnda aega hakkama ka
+hapnikuvabas keskkonnas. Nende suremus ei suurene vanusega – hiiresuurune loomake võib elada üle 30
+aasta vanaks. Nende nahk ei tunne valu ning nad on vähile praktiliselt immuunsed. Samuti paistab ta
+silma tänu imetajate seas üsna haruldasele elukorraldusele – sarnaselt mesilastele paljuneb nende
+kolooniates vaid üks emasloom ja paar isaslooma, ülejäänud koloonia liikmed on steriilsed ning tegelevad
+muude töödega (näiteks käikude rajamise ning järglaste eest hoolitsemisega). Milline termin kirjeldab
+kõige paremini paljastuhnuri kolooniat?
+A. Mutualism
+B. Asotsiaalsus
+C. Vanemhool
+D. Eusotsiaalsus
+E. Polügüünia
+
+Küsimus 47
+Milline aineringetest on kõige kiirem?
+A. Süsinikuringe
+B. Lämmastikuringe
+C. Fosforiringe
+D. Veeringe
+E. Kõik aineringed on sama kiired
+
+Küsimus 48
+Mardikate populatsioon elab keskkonnas, mis muutus järsult palju kuivemaks. Põlvkondade vältel
+väheneb populatsioonis keskmine kehasuurus. Milline väide toetab kõige paremini loodusliku valiku rolli
+selle muutuse põhjustajana?
+A. Mardikaisendid kohanevad ning kujundavad endale kuivades tingimustes väiksema keha ning need
+muutused päranduvad järglastele.
+B. Väiksema kehasuurusega mardikad elavad kuivades tingimustes kauem ja paljunevad edukamalt,
+mistõttu suureneb väiksema kehasuurusega seotud alleelide sagedus.
+C. Kõik mardikad vähendavad toidu kättesaadavuse vähenemise tõttu oma kehasuurust võrdselt, isegi kui
+nad on geneetiliselt erinevad.
+D. Väiksema kehasuuruse kujunemine otsustatakse muna arengu käigus. Kehasuurus normaliseerub, kui
+selle populatsiooni isendite munad pannakse niisketesse laboritingimustesse kasvama.
+E. Geneetiline triiv põhjustab kehasuuruse vähenemise ilma, et väiksematel isenditel oleks kuivades
+tingimustes püsiv eelis.
+
+Küsimus 49
+Klassis on 100 õpilast. Neist 96 sooritasid aine edukalt, kuid 4 kukkusid läbi ja said hindeks "2".
+Oletame, et aine sooritamine on geneetiliselt määratud tunnus, mida kontrollib üks autosoomne geen kahe
+alleeliga, kus edukas sooritus on dominantne ja ebaõnnestumine retsessiivne. Kui suur on
+heterosügootsete õpilaste sagedus selles populatsioonis, kui populatsioon on Hardy-Weinbergi tasakaalus?
+A. 16%
+B. 24%
+C. 32%
+D. 48%
+E. 64%
+
+Küsimus 50
+Milline loetletud taimedest on kõige tõenäolisemalt mükoriisaseentega sümbioosis?
+A. Vesikultuuris kasvav taim
+B. Väetatud pinnasel kasvav taim
+C. Putuktoiduline taim
+D. Tundrataim
+E. Ristõieliste sugukonda kuuluv taim

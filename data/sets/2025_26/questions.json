@@ -1,0 +1,657 @@
+{
+  "title": "Eesti koolinoorte bioloogiaolümpiaad — Piirkonnavoor (gümnaasium)",
+  "source_url": "https://teaduskool.ut.ee/sites/default/files/2026-01/TK_EBO_G%C3%9CMN_PV_k%C3%BCsimused_2025_26.pdf",
+  "time_limit_minutes": 120,
+  "questions": [
+    {
+      "id": 1,
+      "section": "Rakubioloogia ja biokeemia",
+      "question": "Spermatotsüüdid on mõnevõrra erandlikud rakud, kuna kasutavad peamise energiaallikana glükoosi asemel teist energiarikast molekuli. Milline järgmistest ühenditest on peamine spermatotsüütide energiaallikas?",
+      "options": {
+        "A": "Mannoos",
+        "B": "Fruktoos",
+        "C": "ω-6 rasvhapped",
+        "D": "Glütserüültristearaat",
+        "E": "Aspartaam"
+      },
+      "has_figure_reference": false
+    },
+    {
+      "id": 2,
+      "section": "Rakubioloogia ja biokeemia",
+      "question": "Interfaasis paikneb DNA tuumas peamiselt eukromatiinina. Eukromatiinilt toimuv transkriptsioon põhjustab DNA keerdumist transkribeeriva polümeraasi suhtes, mistõttu tekib torsionaalne pingestus. Sellise pingestumise tõttu tekivad DNA-sse negatiivsed ja positiivsed superspiraalid (vt joonis). Negatiivsed superspiraalid soodustavad ja positiivsed takistavad DNA lahti keerdumist ja seega ka replikatsiooni ja transkriptsiooni alustamist. Seega on raku funktsioneerimiseks väga oluline eemaldada torsionaalset pingestumist ning positiivseid superspiraale. Milline ensüüm viib läbi DNA positiivsete superspiraalide eemaldamist?",
+      "options": {
+        "A": "Ligaas",
+        "B": "DNA praimaas",
+        "C": "Helikaas",
+        "D": "Topoisomeraas II",
+        "E": "Telomeraas"
+      },
+      "has_figure_reference": true
+    },
+    {
+      "id": 3,
+      "section": "Rakubioloogia ja biokeemia",
+      "question": "Milline järgnevatest väidetest on tõene?",
+      "options": {
+        "A": "Kloonimiseks vajalik sügoot saadakse munaraku geneetilise materjali viimisel somaatilisse rakku, kust on eemaldatud geneetiline materjal",
+        "B": "Kloonimisel saadud järglane on genotüübi poolest identne munaraku doonoriga",
+        "C": "Kloonimisel saadud järglane on fenotüübi poolest identne somaatilise raku doonoriga",
+        "D": "Kloonimisel saadud järglase maksimaalne eluiga on oluliselt lühem kui kummagi raku doonori eluiga",
+        "E": "Mitte ükski ülaltoodud"
+      },
+      "has_figure_reference": false
+    },
+    {
+      "id": 4,
+      "section": "Rakubioloogia ja biokeemia",
+      "question": "Millisesse ribosoomi saiti seondub aminohappega seotud tRNA molekul?",
+      "options": {
+        "A": "A-saiti",
+        "B": "Q-saiti",
+        "C": "P-saiti",
+        "D": "E-saiti",
+        "E": "Mitte ükski ülaltoodutest"
+      },
+      "has_figure_reference": false
+    },
+    {
+      "id": 5,
+      "section": "Rakubioloogia ja biokeemia",
+      "question": "Milline neist molekulidest ei sisalda adenosiinijääki?",
+      "options": {
+        "A": "Koensüüm A",
+        "B": "NADH",
+        "C": "FMNH2",
+        "D": "ATP",
+        "E": "Ado-Met"
+      },
+      "has_figure_reference": false
+    },
+    {
+      "id": 6,
+      "section": "Rakubioloogia ja biokeemia",
+      "question": "Kuidas nimetatakse protsessi, kus RNA-d matriitsina kasutades sünteesitakse vastav DNA?",
+      "options": {
+        "A": "Translatsioon",
+        "B": "Pöördtranskriptsioon",
+        "C": "Replikatsioon",
+        "D": "Pöördtranslatsioon",
+        "E": "Transkriptsioon"
+      },
+      "has_figure_reference": false
+    },
+    {
+      "id": 7,
+      "section": "Rakubioloogia ja biokeemia",
+      "question": "Milline on üheahelaline RNA molekul, mis seondub üheahelalise DNA molekuliga, mille järjestus on 5'- AATCGATCGTAGA-3'?",
+      "options": {
+        "A": "5'-UUAGCUAGCAUCU-3'",
+        "B": "5'-TTAGCTAGCATCT-3'",
+        "C": "3'-UUAGCUAGCAUCU-5'",
+        "D": "3'-AATCGATCGTAGA-5'",
+        "E": "3'-AAUCGAUCGUAGA-5'"
+      },
+      "has_figure_reference": false
+    },
+    {
+      "id": 8,
+      "section": "Rakubioloogia ja biokeemia",
+      "question": "Milline järgnevatest väidetest tRNA-de kohta on väär?",
+      "options": {
+        "A": "tRNA-d transpordivad aminohappeid rakutuuma",
+        "B": "tRNA-d sisaldavad palju modifitseeritud nukleotiide",
+        "C": "tRNA-d sisenevad translatsioonil ribosoomi",
+        "D": "tRNA-de osa on antikoodon",
+        "E": "Üks tRNA võib seonduda mRNA-l mitmele erinevale järjestusele"
+      },
+      "has_figure_reference": false
+    },
+    {
+      "id": 9,
+      "section": "Rakubioloogia ja biokeemia",
+      "question": "Inimesele ohtlik patogeenne bakter Acinetobacter baumannii jaguneb toitaineterikkas keskkonnas kasvades ligikaudu iga 40 minuti järel. Kui piirkonnavooru alguses satub sellistesse tingimustesse 10- rakuline algpopulatsioon, siis kui palju võiks söötmes olla rakke pärast 2-tunnise võistluse möödumist?",
+      "options": {
+        "A": "16",
+        "B": "40",
+        "C": "80",
+        "D": "160",
+        "E": "105"
+      },
+      "has_figure_reference": false
+    },
+    {
+      "id": 10,
+      "section": "Rakubioloogia ja biokeemia",
+      "question": "Kuidas aitab genoomide sekveneerimine kaasa antibiootikumiresistentsete bakterite tuvastamisele?",
+      "options": {
+        "A": "Võimaldab otsida bakterite genoomidest resistentsusega seotud geene ja mutatsioone",
+        "B": "Võimaldab võrrelda bakterite kasvukiiruste erinevusi - kiiremini kasvavad bakterid on resistentsemad",
+        "C": "Võimaldab määrata patsiendi genoomis esinevad mutatsioonid, mille tõttu patsient on antibiootikumile resistentne",
+        "D": "Võimaldab mõõta resistentsuse kujunemise tõenäosust",
+        "E": "Võimaldab otsida patsiendi genoomist antibiootikumide sünteesi eest vastutavaid geene"
+      },
+      "has_figure_reference": false
+    },
+    {
+      "id": 11,
+      "section": "Rakubioloogia ja biokeemia",
+      "question": "Mitokondrite metabolismi uurimisel isoleeriti mitokondrid ja lisati nad 0,4 M sahharoosilahusesse. Sahharoosilahust kasutati järgnevaks:",
+      "options": {
+        "A": "Sahharoos oli respiratoorne substraat",
+        "B": "Keskkonna pH puhverdamiseks",
+        "C": "Sahharoos oli Krebsi tsükli süsinikuallikas",
+        "D": "Sahharoos takistas mitokondrite osmootset lüüsi",
+        "E": "Sahharoos tagas lahuse onkootse rõhu"
+      },
+      "has_figure_reference": false
+    },
+    {
+      "id": 12,
+      "section": "Rakubioloogia ja biokeemia",
+      "question": "Escherichia coli on Gram-negatiivne batsill, kes elab paljude imetajate soolestikus. Milline bakter on E. coli?",
+      "options": {
+        "A": "Pulkbakter",
+        "B": "Kerabakter",
+        "C": "Treponeem",
+        "D": "Spiroheed",
+        "E": "Kruvibakter"
+      },
+      "has_figure_reference": false
+    },
+    {
+      "id": 13,
+      "section": "Rakubioloogia ja biokeemia",
+      "question": "Milline järgnevatest EI OLE pärmiraku osa?",
+      "options": {
+        "A": "Rakukest",
+        "B": "Mitokonder",
+        "C": "Vibur",
+        "D": "Vakuool",
+        "E": "Rakutuum"
+      },
+      "has_figure_reference": false
+    },
+    {
+      "id": 14,
+      "section": "Rakubioloogia ja biokeemia",
+      "question": "Joonisel on kujutatud koodipäike. See kirjeldab mRNA koodonite vastavust aminohapetega valgusünteesi käigus. Järgnevalt on antud DNA kodeeriva ahela järjestus 5'-3' suunas. Missugune aminohappejärjestus sellele vastab? 5'- CAA GGC CGT ACA AAG GGA ACA TCC ACA CTC-3'",
+      "options": {
+        "A": "NRCTEGTPTL",
+        "B": "VAPACFPCE",
+        "C": "QGRTKGTSTL",
+        "D": "LTSTGKTRGQ",
+        "E": "ECGCSLCTAL"
+      },
+      "has_figure_reference": true
+    },
+    {
+      "id": 15,
+      "section": "Rakubioloogia ja biokeemia",
+      "question": "Imetaja loote jäsemete arengus on oluline:",
+      "options": {
+        "A": "Nekroos",
+        "B": "Apoptoos",
+        "C": "Netoos",
+        "D": "Kõik kolm eelnevat varianti",
+        "E": "Mitte ükski"
+      },
+      "has_figure_reference": false
+    },
+    {
+      "id": 16,
+      "section": "Evolutsioon ja biosüstemaatika",
+      "question": "Kõige liigirikkam imetajate selts on:",
+      "options": {
+        "A": "Närilised",
+        "B": "Käsitiivalised",
+        "C": "Kiskjalised",
+        "D": "Esikloomalised",
+        "E": "Kabjalised"
+      },
+      "has_figure_reference": false
+    },
+    {
+      "id": 17,
+      "section": "Evolutsioon ja biosüstemaatika",
+      "question": "Mis juhtudel võib isendile kahjuliku efektiga alleeli sagedus populatsioonis siiski suureneda? 1) Alleeli esinemissagedus populatsioonis suureneb juhuse teel 2) Alleel mõjutab mitut omadust, kuna selle teised omadused on kasulikud, on selle levik loodusliku valiku poolt soositud 3) Kuigi alleeli mõju isendile endale on kahjulik, on see eeliseks kaaslase leidmisel 4) Suur osa endisest populatsioonist hukkub, ning ellujääjate sekka sattus rohkem seda alleeli kandvaid isendeid",
+      "options": {
+        "A": "2, 4",
+        "B": "1, 3, 4",
+        "C": "2, 3, 4",
+        "D": "1, 3",
+        "E": "1, 2, 3, 4"
+      },
+      "has_figure_reference": false
+    },
+    {
+      "id": 18,
+      "section": "Taimede anatoomia ja füsioloogia",
+      "question": "Millisel elusal taimerakul puudub tuum?",
+      "options": {
+        "A": "Skleriid",
+        "B": "Trahhee",
+        "C": "Sõeltoru rakk",
+        "D": "Trahheiid",
+        "E": "Saaterakk"
+      },
+      "has_figure_reference": false
+    },
+    {
+      "id": 19,
+      "section": "Taimede anatoomia ja füsioloogia",
+      "question": "Milline on puutüve ehitus seestpoolt väljapoole? 1) Maltspuit 2) Floeem 3) Kambium 4) Periderm 5) Lülipuit",
+      "options": {
+        "A": "5, 1, 2, 3, 4",
+        "B": "1, 5, 3, 2, 4",
+        "C": "5, 3, 1, 4, 2",
+        "D": "4, 5, 1, 3, 2",
+        "E": "5, 1, 3, 2, 4"
+      },
+      "has_figure_reference": false
+    },
+    {
+      "id": 20,
+      "section": "Taimede anatoomia ja füsioloogia",
+      "question": "Mis on taimerakkudes esinevate plasmodesmide peamine ülesanne?",
+      "options": {
+        "A": "Raku turgori tagamine",
+        "B": "Rakkudevaheline ainete transport",
+        "C": "Plasmolüüs",
+        "D": "Kromosoomide jagamine tütarrakkude vahel",
+        "E": "Tselluloosi tootmine"
+      },
+      "has_figure_reference": false
+    },
+    {
+      "id": 21,
+      "section": "Taimede anatoomia ja füsioloogia",
+      "question": "Arukask (Betula pendula) on levinuim lehtpuu Eestis. Puul on valge tüvi, mille korkkoes esinevad paiguti tumedad lõved. Mis on lõvede ülesanne?",
+      "options": {
+        "A": "Viljade kandmine",
+        "B": "Mimikri",
+        "C": "Kaitse parasiitide vastu",
+        "D": "Gaasivahetus",
+        "E": "Ülesanne puudub, tegu on fastsiatsiooni ehk taimevarre väärarendiga"
+      },
+      "has_figure_reference": false
+    },
+    {
+      "id": 22,
+      "section": "Taimede anatoomia ja füsioloogia",
+      "question": "Päikeselisel päeval tõuseb temperatuur kõrgeks ning seetõttu sulgeb taim oma õhulõhed. Kuidas mõjutab õhulõhede sulgumine lehes leiduvate gaaside tasakaalu?",
+      "options": {
+        "A": "CO₂ ↓, O₂ ↑",
+        "B": "CO₂ ↑, O₂ ↓",
+        "C": "CO₂ ↓, O₂ ↓",
+        "D": "CO₂ ↑, O₂ ↑",
+        "E": "Tasakaal ei muutu"
+      },
+      "has_figure_reference": false
+    },
+    {
+      "id": 23,
+      "section": "Taimede anatoomia ja füsioloogia",
+      "question": "Auksiin koguneb taime varjupoolsesse ossa ning põhjustab taime rakukesta lõtvumist. Tänu sellele liigub vesi rakku, turgor suureneb, rakud pikenevad ning taim pöörab end päikese poole. Mis nähtusega on tegu?",
+      "options": {
+        "A": "Gravitropism",
+        "B": "Fototropism",
+        "C": "Fotonast",
+        "D": "Fototaksis",
+        "E": "Fotokinees"
+      },
+      "has_figure_reference": false
+    },
+    {
+      "id": 24,
+      "section": "Taimede anatoomia ja füsioloogia",
+      "question": "Harilik kurk (Cucumis sativus) on tuntud köögivili. Milline väide hariliku kurgi kohta on vale?",
+      "options": {
+        "A": "Kurgil on isas- ja emasõied.",
+        "B": "Kurk on üheaastane taim.",
+        "C": "Kurk on mari.",
+        "D": "Kurk kuulub kurgiliste sugukonda.",
+        "E": "Kurk on ronitaim ning kasutab ronimiseks köitraagusid."
+      },
+      "has_figure_reference": false
+    },
+    {
+      "id": 25,
+      "section": "Taimede anatoomia ja füsioloogia",
+      "question": "Millisesse katteseemnetaimede sugukonda kuulub järgneva õie ehitusega taim?",
+      "options": {
+        "A": "tulikalised",
+        "B": "nelgilised",
+        "C": "madaralised",
+        "D": "ristõielised",
+        "E": "nelikõielised"
+      },
+      "has_figure_reference": false
+    },
+    {
+      "id": 26,
+      "section": "Taimede anatoomia ja füsioloogia",
+      "question": "Pildil on aed-õunapuu (Malus domestica) vilja ristlõige. Milline alltoodud väidete kombinatsioon kirjeldab aed-õunapuu viljatüüpi ja vilja tekkimist botaanilises mõttes õigesti? 1) Vili areneb neljatisest õiest. 2) Vili areneb viietisest õiest. 3) Vili on õunvili. 4) Vili on pähkel. 5) Vili on luuvili. 6) Vilja söödav osa areneb tupplehtedest. 7) Vilja söödav osa areneb peamiselt õiepõhjast. 8) Vilja söödav osa areneb peamiselt sigimikust.",
+      "options": {
+        "A": "1, 5, 8",
+        "B": "2, 3, 7",
+        "C": "1, 4, 7",
+        "D": "2, 5, 6",
+        "E": "2, 3, 8"
+      },
+      "has_figure_reference": false
+    },
+    {
+      "id": 27,
+      "section": "Taimede anatoomia ja füsioloogia",
+      "question": "Taimerakkudel on paks ja tugev tsellulooskest. Milliseid erilisi struktuure on vaja, et ainevahetus keskkonna ja taimerakkude vahel toimiks?",
+      "options": {
+        "A": "Mikrotorukesed",
+        "B": "Õhulõhed",
+        "C": "Poorid",
+        "D": "Krüptid",
+        "E": "Aukliidused"
+      },
+      "has_figure_reference": false
+    },
+    {
+      "id": 28,
+      "section": "Loomade anatoomia ja füsioloogia",
+      "question": "Milline nimetatud taksonitest on kõige algelisem imetaja rühm?",
+      "options": {
+        "A": "Ainupilulised",
+        "B": "Kiskjalised",
+        "C": "Kukkurloomad",
+        "D": "Käsitiivalised",
+        "E": "Tupaialised"
+      },
+      "has_figure_reference": false
+    },
+    {
+      "id": 29,
+      "section": "Loomade anatoomia ja füsioloogia",
+      "question": "Vali selline vastusevariant, mis on korrektne nii imetajate kui ka roomajate kohta:",
+      "options": {
+        "A": "Mõlemal rühmal esineb epidermis.",
+        "B": "Roomajatel ning imetajatel on keskkõrvas kolm luukest.",
+        "C": "Teisene kõvasuulagi ja neljakambriline süda on iseloomulik mõlema rühma kõigil liikidel.",
+        "D": "Mõlemas rühmas esinevad tuumata erütrotsüüdid ning kaks kuklapõnta.",
+        "E": "Alalõualuu koosneb mõlema nimetatud rühma liikidel ühest luust."
+      },
+      "has_figure_reference": false
+    },
+    {
+      "id": 30,
+      "section": "Loomade anatoomia ja füsioloogia",
+      "question": "Milline järgnevatest kirjeldab kõige paremini kortisooli sekretsiooni ööpäevast rütmi?",
+      "options": {
+        "A": "Tase tõuseb öö jooksul ja väheneb päeva jooksul",
+        "B": "Tase tõuseb hommikul tippu ja seejärel väheneb päeva jooksul",
+        "C": "Tase tõuseb päeva jooksul ja on madalaim öösel",
+        "D": "Tase on madal öösel ja kõrgeim keskpäeval",
+        "E": "Tase püsib ööpäeva vältel stabiilne"
+      },
+      "has_figure_reference": false
+    },
+    {
+      "id": 31,
+      "section": "Loomade anatoomia ja füsioloogia",
+      "question": "Milline järgmistest füsioloogilistest muutustest aitab kõige otsesemalt suurendada hapniku jõudmist töötavatesse lihastesse?",
+      "options": {
+        "A": "Hemoglobiini afiinsuse suurenemine hapniku suhtes kudedes",
+        "B": "Südame löögimahu ja südame löögisageduse suurenemine",
+        "C": "Vererõhu langus skeletilihaste kapillaarides",
+        "D": "Sümpaatilise närvisüsteemi aktiivsuse vähenemine",
+        "E": "Hingamissageduse vähenemine koos sügavama sissehingamisega"
+      },
+      "has_figure_reference": false
+    },
+    {
+      "id": 32,
+      "section": "Loomade anatoomia ja füsioloogia",
+      "question": "Milline väide roomajate kohta on õige?",
+      "options": {
+        "A": "Roomajad on anamnioodid",
+        "B": "Kõikide roomajate munad on tugeva kitiinkestaga",
+        "C": "Kõikide roomajate hambad paiknevad hambasompudes",
+        "D": "Roomajate nahk sisaldab palju näärmeid",
+        "E": "Roomajad on parafüleetiline rühm"
+      },
+      "has_figure_reference": false
+    },
+    {
+      "id": 33,
+      "section": "Loomade anatoomia ja füsioloogia",
+      "question": "Kaelkirjakud (Giraffa spp.) on tuntud oma pika kaela ja kirju karvkatte poolest. Milline väide nende kohta on õige?",
+      "options": {
+        "A": "Kaelkirjakud kuuluvad kukkurloomade hulka",
+        "B": "Kaelkirjakutel on 7 kaelalüli",
+        "C": "Kaelkirjakute laigud on tekkinud melatoniini sünteesi häire tõttu",
+        "D": "Kaelkirjakutel on südame parem vatsake paksema seinaga kui vasak vatsake",
+        "E": "Kaelkirjakutel on suurema vere mahu tõttu 4 neeru"
+      },
+      "has_figure_reference": false
+    },
+    {
+      "id": 34,
+      "section": "Loomade anatoomia ja füsioloogia",
+      "question": "Milline väide on õige inimeste siseorganite kohta?",
+      "options": {
+        "A": "Maks paikneb tavaliselt vasakul pool ülakõhus",
+        "B": "Suurem osa toitainetest imendub maost",
+        "C": "Põrn paikneb tavaliselt vasakul pool alakõhus",
+        "D": "Parem kops on mahult suurem kui vasak kops",
+        "E": "Inimene ei ole eluvõimeline 1 neeruga"
+      },
+      "has_figure_reference": false
+    },
+    {
+      "id": 35,
+      "section": "Loomade anatoomia ja füsioloogia",
+      "question": "Röntgenpildil on kujutatud tüüpilist luumurdu (vt joonisel, noolega tähistatud) vasaku käe küünarvarre alumises osas, randme lähedal. Katkise luu nimi inglise ja ladina keeles on radius. Käsi on pronatsioonis (st peopesa jääb alla poole), pildil näed kätt käeselja poolt. Vali õige väide Joonis. Vasaku käe radiuse murd.",
+      "options": {
+        "A": "Tegemist on küünarluu murruga",
+        "B": "Tegemist on kodarluu murruga",
+        "C": "Tegemist on pindluu murruga",
+        "D": "Tegemist on kuuluu murruga",
+        "E": "Tegemist on kiiruluu murruga"
+      },
+      "has_figure_reference": true
+    },
+    {
+      "id": 36,
+      "section": "Loomade anatoomia ja füsioloogia",
+      "question": "Milline alltoodud väidetest kirjeldab kõige täpsemalt inimese seedeensüümide talitlust?",
+      "options": {
+        "A": "Valkude seedimine algab peensooles trüpsiini toimel.",
+        "B": "Rasvade emulgeerimine väiksemateks rasvatilkadeks toimub lipaasi toimel kaksteistsõrmiksooles.",
+        "C": "Peensooles lagundatakse toitained monomeerideks ja nende imendumine toimub peamiselt jämesooles.",
+        "D": "Pepsiin toimib optimaalselt, kui pH on ligikaudu 7.",
+        "E": "Süsivesikute seedimine algab suus amülaasi toimel, kuid peatub maos ajutiselt maohappe tõttu."
+      },
+      "has_figure_reference": false
+    },
+    {
+      "id": 37,
+      "section": "Loomade anatoomia ja füsioloogia",
+      "question": "Joonisel on kujutatud vasaku südamepoole südametsükkel. Tähtedega märgitud kohtades avanevad või sulguvad südame hõlmased (ehk atrioventrikulaar-) klapid või poolkuu- (ehk semilunaar-) klapid rõhuerinevuste tõttu südame kambrite vahel. Milline väide on õige?",
+      "options": {
+        "A": "Ajahetkel A avanevad hõlmased klapid",
+        "B": "Ajahetkel B avanevad poolkuuklapid",
+        "C": "Ajahetkel C sulguvad hõlmased klapid",
+        "D": "Ajahetkel D sulguvad poolkuuklapid",
+        "E": "Mitte ükski eelnevatest pole korrektne"
+      },
+      "has_figure_reference": true
+    },
+    {
+      "id": 38,
+      "section": "Geneetika",
+      "question": "Sünnitushaiglas läksid ühispalatis neli last omavahel segi. Olukorra kiireks lahendamiseks otsustati katsetada AB0 ja reesusfaktori veregruppide kiirteste. Esimese lapse veregrupp oli A reesuspositiivne. All on toodud vanemate veregrupid. Millise paari laps see on? Paar 1: Ema A(-), isa B(-) Paar 2: Ema B(+), isa B(+) Paar 3: Ema A(-), isa A(-) Paar 4: Ema AB(+), isa 0(-)",
+      "options": {
+        "A": "Paar 1",
+        "B": "Paar 2",
+        "C": "Paar 3",
+        "D": "Paar 4",
+        "E": "Ei ole võimalik määrata"
+      },
+      "has_figure_reference": false
+    },
+    {
+      "id": 39,
+      "section": "Geneetika",
+      "question": "Millise pärandumistüüp kirjeldab kõige paremini järgneval sugupuul kujutatud tunnust?",
+      "options": {
+        "A": "Mitokondriaalne pärandumine",
+        "B": "Autosoomne retsessiivne",
+        "C": "X-liiteline retsessiivne",
+        "D": "X-liiteline dominantne",
+        "E": "Y-liiteline"
+      },
+      "has_figure_reference": false
+    },
+    {
+      "id": 40,
+      "section": "Geneetika",
+      "question": "Käsitleme inimese silmavärvi teket lihtsustatult ühelookuselise tunnusena, kus pruuni silmavärvi teket määrav alleel on dominantne sinise suhtes. Kaks pruunisilmset vanemat said sinisilmse lapse. Milline on tõenäosus, et kui sellesse perre sünnib kokku kolm last, siis kõik on sinisilmsed?",
+      "options": {
+        "A": "1,56%",
+        "B": "6,25%",
+        "C": "12,5%",
+        "D": "25%",
+        "E": "75%"
+      },
+      "has_figure_reference": false
+    },
+    {
+      "id": 41,
+      "section": "Geneetika",
+      "question": "Oletame, et floksi õievärvi määrab üks lookus, milles esineb kaks erinevat alleeli A ja a. Tumeroosa (AA) ja valge (aa) floksiliini ristamisel oli järglaste põlvkond heleroosade õitega. Heleroosade flokside edasisel omavahelisel ristamisel saadi 267 tumeroosat, 493 heleroosat ja 245 valget floksi. Mis võib põhjustada selliseid lahknemissuhteid?",
+      "options": {
+        "A": "A alleel on dominantne ja annab punase värvuse",
+        "B": "A alleel on semidominantne ja annab koos a alleeliga roosa õievärvuse",
+        "C": "Retsessiivse alleeli letaalsus",
+        "D": "Selline lahknemissuhte puhul ei ole võimalik, et tunnust määrab ainult üks lookus",
+        "E": "A ja C"
+      },
+      "has_figure_reference": false
+    },
+    {
+      "id": 42,
+      "section": "Geneetika",
+      "question": "Meessoost patsient pöördub perearsti poole viljakusprobleemidega. Mees on läbivaatusel pikka kasvu ning väikeste munanditega; sperma mikroskoopial ei leita spermatotsüüte. Mehe valgeliblede mikroskopeerimisel leitakse rakkudes Barri keha, mis on kinnitunud tuumalaminiinile. Milline väide on õige:",
+      "options": {
+        "A": "Mehel on tõenäoliselt Klinefelteri sündroom (47, XXY)",
+        "B": "Mehel on tõenäoliselt Turneri sündroom (45, X0)",
+        "C": "Mehel on tõenäoliselt Jakobi sündroom (47, XYY)",
+        "D": "Mehel on tõenäoliselt seleeni puudusest tingitud viljatus",
+        "E": "Mitte ükski ülatoodutest ei ole õige"
+      },
+      "has_figure_reference": false
+    },
+    {
+      "id": 43,
+      "section": "Ökoloogia ja etoloogia",
+      "question": "Kõige liigirikkam kooslus maailmas on",
+      "options": {
+        "A": "Taigamets",
+        "B": "Laialehine mets",
+        "C": "Puisniit",
+        "D": "Savann",
+        "E": "Troopiline vihmamets"
+      },
+      "has_figure_reference": false
+    },
+    {
+      "id": 44,
+      "section": "Ökoloogia ja etoloogia",
+      "question": "Kõige liigirikkam kooslus Eestis on",
+      "options": {
+        "A": "Rannaniit",
+        "B": "Puisniit",
+        "C": "Salumets",
+        "D": "Vana loodusmets",
+        "E": "Rohketoiteline järv"
+      },
+      "has_figure_reference": false
+    },
+    {
+      "id": 45,
+      "section": "Ökoloogia ja etoloogia",
+      "question": "Kõige olulisem parasvöötme lindude hooajalist rännet reguleeriv tegur on:",
+      "options": {
+        "A": "keskmise õhutemperatuuri muutus",
+        "B": "päeva pikkuse muutus",
+        "C": "vähenenud toidu kättesaadavus",
+        "D": "suurenenud kiskluse surve",
+        "E": "sademete hulga hooajaline muutus"
+      },
+      "has_figure_reference": false
+    },
+    {
+      "id": 46,
+      "section": "Ökoloogia ja etoloogia",
+      "question": "Paljastuhnur (Heterocephalus glaber) on mullatuhnurlaste sugukonda kuuluv näriline. Ta on kõigusoojane organism, lisaks talub ta väga madalaid õhu hapnikukontsentratsioone ning saab mõnda aega hakkama ka hapnikuvabas keskkonnas. Nende suremus ei suurene vanusega – hiiresuurune loomake võib elada üle 30 aasta vanaks. Nende nahk ei tunne valu ning nad on vähile praktiliselt immuunsed. Samuti paistab ta silma tänu imetajate seas üsna haruldasele elukorraldusele – sarnaselt mesilastele paljuneb nende kolooniates vaid üks emasloom ja paar isaslooma, ülejäänud koloonia liikmed on steriilsed ning tegelevad muude töödega (näiteks käikude rajamise ning järglaste eest hoolitsemisega). Milline termin kirjeldab kõige paremini paljastuhnuri kolooniat?",
+      "options": {
+        "A": "Mutualism",
+        "B": "Asotsiaalsus",
+        "C": "Vanemhool",
+        "D": "Eusotsiaalsus",
+        "E": "Polügüünia"
+      },
+      "has_figure_reference": false
+    },
+    {
+      "id": 47,
+      "section": "Ökoloogia ja etoloogia",
+      "question": "Milline aineringetest on kõige kiirem?",
+      "options": {
+        "A": "Süsinikuringe",
+        "B": "Lämmastikuringe",
+        "C": "Fosforiringe",
+        "D": "Veeringe",
+        "E": "Kõik aineringed on sama kiired"
+      },
+      "has_figure_reference": false
+    },
+    {
+      "id": 48,
+      "section": "Ökoloogia ja etoloogia",
+      "question": "Mardikate populatsioon elab keskkonnas, mis muutus järsult palju kuivemaks. Põlvkondade vältel väheneb populatsioonis keskmine kehasuurus. Milline väide toetab kõige paremini loodusliku valiku rolli selle muutuse põhjustajana?",
+      "options": {
+        "A": "Mardikaisendid kohanevad ning kujundavad endale kuivades tingimustes väiksema keha ning need muutused päranduvad järglastele.",
+        "B": "Väiksema kehasuurusega mardikad elavad kuivades tingimustes kauem ja paljunevad edukamalt, mistõttu suureneb väiksema kehasuurusega seotud alleelide sagedus.",
+        "C": "Kõik mardikad vähendavad toidu kättesaadavuse vähenemise tõttu oma kehasuurust võrdselt, isegi kui nad on geneetiliselt erinevad.",
+        "D": "Väiksema kehasuuruse kujunemine otsustatakse muna arengu käigus. Kehasuurus normaliseerub, kui selle populatsiooni isendite munad pannakse niisketesse laboritingimustesse kasvama.",
+        "E": "Geneetiline triiv põhjustab kehasuuruse vähenemise ilma, et väiksematel isenditel oleks kuivades tingimustes püsiv eelis."
+      },
+      "has_figure_reference": false
+    },
+    {
+      "id": 49,
+      "section": "Ökoloogia ja etoloogia",
+      "question": "Klassis on 100 õpilast. Neist 96 sooritasid aine edukalt, kuid 4 kukkusid läbi ja said hindeks \"2\". Oletame, et aine sooritamine on geneetiliselt määratud tunnus, mida kontrollib üks autosoomne geen kahe alleeliga, kus edukas sooritus on dominantne ja ebaõnnestumine retsessiivne. Kui suur on heterosügootsete õpilaste sagedus selles populatsioonis, kui populatsioon on Hardy-Weinbergi tasakaalus?",
+      "options": {
+        "A": "16%",
+        "B": "24%",
+        "C": "32%",
+        "D": "48%",
+        "E": "64%"
+      },
+      "has_figure_reference": false
+    },
+    {
+      "id": 50,
+      "section": "Ökoloogia ja etoloogia",
+      "question": "Milline loetletud taimedest on kõige tõenäolisemalt mükoriisaseentega sümbioosis?",
+      "options": {
+        "A": "Vesikultuuris kasvav taim",
+        "B": "Väetatud pinnasel kasvav taim",
+        "C": "Putuktoiduline taim",
+        "D": "Tundrataim",
+        "E": "Ristõieliste sugukonda kuuluv taim"
+      },
+      "has_figure_reference": false
+    }
+  ]
+}

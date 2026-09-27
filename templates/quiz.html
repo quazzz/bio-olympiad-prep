@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Test — Bioloogiaolümpiaad{% endblock %}
+
+{% block content %}
+<div class="quiz-layout">
+  <aside class="quiz-nav" id="quiz-nav">
+    <div class="timer-box">
+      <span class="timer-label">Jäänud aeg</span>
+      <span class="timer-value" id="timer">--:--</span>
+    </div>
+    <div class="progress-box">
+      <span id="progress-label">0 / {{ quiz.questions|length }} vastatud</span>
+      <div class="progress-bar"><div class="progress-bar-fill" id="progress-fill"></div></div>
+    </div>
+    <div class="nav-grid">
+      {% for q in quiz.questions %}
+        <a href="#q{{ q.id }}" class="nav-dot" id="nav-dot-{{ q.id }}" data-qid="{{ q.id }}">{{ q.id }}</a>
+      {% endfor %}
+    </div>
+  </aside>
+
+  <form method="post" action="{{ url_for('submit') }}" id="quiz-form">
+    <div class="quiz-questions">
+      {% for section_title, qs in sections.items() %}
+        <h2 class="section-heading">{{ loop.index }}. {{ section_title }}</h2>
+        {% for q in qs %}
+          <div class="question-card" id="q{{ q.id }}" data-qid="{{ q.id }}">
+            <div class="question-head">
+              <span class="qnum">Küsimus {{ q.id }}</span>
+              {% if q.has_figure_reference %}
+                <span class="badge badge-figure" title="See küsimus viitab joonisele/pildile originaaltestis, mida see harjutusrakendus ei kuva.">
+                  ⚠ sisaldab joonist
+                </span>
+              {% endif %}
+            </div>
+            <p class="question-text">{{ q.question }}</p>
+            <div class="options">
+              {% for letter, text in q.options.items() %}
+                <label class="option">
+                  <input type="radio" name="q_{{ q.id }}" value="{{ letter }}" class="q-radio" data-qid="{{ q.id }}">
+                  <span class="option-letter">{{ letter }}</span>
+                  <span class="option-text">{{ text }}</span>
+                </label>
+              {% endfor %}
+            </div>
+          </div>
+        {% endfor %}
+      {% endfor %}
+    </div>
+
+    <div class="submit-bar">
+      <p>Kontrolli üle, kas oled vastanud kõigile küsimustele, millele soovid vastata, ja esita test.</p>
+      <button type="submit" class="btn btn-primary" id="submit-btn">Esita test</button>
+    </div>
+  </form>
+</div>
+
+<script>
+  const TIME_LIMIT_MINUTES = {{ time_limit_minutes }};
+  const totalQuestions = {{ quiz.questions|length }};
+
+  // ---- Progress tracking ----
+  const radios = document.querySelectorAll('.q-radio');
+  const progressFill = document.getElementById('progress-fill');
+  const progressLabel = document.getElementById('progress-label');
+
+  function answeredQids() {
+    const answered = new Set();
+    document.querySelectorAll('.q-radio:checked').forEach(r => answered.add(r.dataset.qid));
+    return answered;
+  }
+
+  function updateProgress() {
+    const answered = answeredQids();
+    progressLabel.textContent = answered.size + ' / ' + totalQuestions + ' vastatud';
+    progressFill.style.width = (answered.size / totalQuestions * 100) + '%';
+    document.querySelectorAll('.nav-dot').forEach(dot => {
+      dot.classList.toggle('answered', answered.has(dot.dataset.qid));
+    });
+  }
+
+  radios.forEach(r => r.addEventListener('change', updateProgress));
+  updateProgress();
+
+  // ---- Countdown timer (client-side, persisted across reloads) ----
+  const storageKey = 'bio_olympiad_quiz_start_ts';
+  let startTs = sessionStorage.getItem(storageKey);
+  if (!startTs) {
+    startTs = Date.now();
+    sessionStorage.setItem(storageKey, startTs);
+  } else {
+    startTs = parseInt(startTs, 10);
+  }
+
+  const timerEl = document.getElementById('timer');
+  const totalSeconds = TIME_LIMIT_MINUTES * 60;
+  let autoSubmitted = false;
+
+  function tick() {
+    const elapsed = Math.floor((Date.now() - startTs) / 1000);
+    const remaining = Math.max(totalSeconds - elapsed, 0);
+    const m = Math.floor(remaining / 60);
+    const s = remaining % 60;
+    timerEl.textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+
+    if (remaining <= 300 && remaining > 0) {
+      timerEl.classList.add('timer-warning');
+    }
+    if (remaining <= 0 && !autoSubmitted) {
+      autoSubmitted = true;
+      timerEl.textContent = '00:00';
+      sessionStorage.removeItem(storageKey);
+      document.getElementById('quiz-form').submit();
+    }
+  }
+  tick();
+  setInterval(tick, 1000);
+
+  document.getElementById('quiz-form').addEventListener('submit', () => {
+    sessionStorage.removeItem(storageKey);
+  });
+</script>
+{% endblock %}

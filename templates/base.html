@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="et">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Bioloogiaolümpiaad — harjutustest{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('index') }}">🧬 Bioloogiaolümpiaad — harjutustest</a>
+    <nav>
+      <a href="{{ url_for('index') }}">Avaleht</a>
+      <a href="{{ url_for('quiz_view') }}">Test</a>
+      <a href="{{ url_for('answer_key_admin') }}">Vastuste võti</a>
+      <a href="{{ url_for('sets_view') }}">Aastakäigud</a>
+      <a href="{{ url_for('import_set') }}">+ Impordi PDF</a>
+    </nav>
+  </header>
+
+  {% with messages = get_flashed_messages() %}
+    {% if messages %}
+      <div class="flash-container">
+        {% for m in messages %}
+          <div class="flash">{{ m }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer>
+    <p>
+      Küsimuste allikas: TÜ Teaduskool —
+      <a href="https://teaduskool.ut.ee/et/olumpiaadid/bioloogiaolumpiaad" target="_blank" rel="noopener">
+        Eesti koolinoorte bioloogiaolümpiaad
+      </a>. See on mitteametlik harjutusrakendus.
+    </p>
+  </footer>
+</body>
+</html>

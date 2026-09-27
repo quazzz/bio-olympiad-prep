@@ -1,0 +1,6 @@
+{
+  "_readme": "The official TU Teaduskool answer key for this specific round (2025/26 gymnaasium, piirkonnavoor) has not been publicly released yet as of when this app was built. Fill in the 'answers' map below (question id -> correct letter, e.g. \"1\": \"B\") once the official key is published, and the app will automatically start grading and showing correct answers. Until then, the app runs in practice mode: it records what you picked but does not claim to know which answers are correct.",
+  "official": false,
+  "source": null,
+  "answers": {}
+}

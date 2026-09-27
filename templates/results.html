@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Tulemused — Bioloogiaolümpiaad{% endblock %}
+
+{% block content %}
+<section class="results">
+  <h1>Tulemused</h1>
+
+  <div class="score-summary">
+    {% if is_official %}
+      <div class="score-big">{{ correct_count }} / {{ total_questions }}</div>
+      <p>õiget vastust ({{ (correct_count / total_questions * 100) | round(1) }}%)</p>
+    {% else %}
+      <div class="score-big">{{ answered_count }} / {{ total_questions }}</div>
+      <p>küsimust vastatud — harjutusrežiimis (ametlik vastuste võti puudub, vt allpool)</p>
+    {% endif %}
+    {% if elapsed_str %}
+      <p class="elapsed">Kulunud aeg: {{ elapsed_str }}</p>
+    {% endif %}
+  </div>
+
+  {% if not is_official %}
+    <div class="notice">
+      Ametlikku vastuste võtit ei ole hetkel sisestatud, seega ei saa rakendus kinnitada, millised
+      vastused olid õiged. Sinu valikud on allpool alles hoitud üle vaatamiseks. Sisesta võti
+      <a href="{{ url_for('answer_key_admin') }}">siin</a>, kui see avaldatakse, ja tee test uuesti
+      punktide saamiseks.
+    </div>
+  {% else %}
+    <h2>Tulemus valdkondade kaupa</h2>
+    <table class="section-table">
+      <thead><tr><th>Valdkond</th><th>Õigeid</th><th>Vastatud</th><th>Kokku</th></tr></thead>
+      <tbody>
+        {% for section, stats in section_stats.items() %}
+        <tr>
+          <td>{{ section }}</td>
+          <td>{{ stats.correct }}</td>
+          <td>{{ stats.answered }}</td>
+          <td>{{ stats.total }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+
+  <h2>Vastuste ülevaade</h2>
+  <div class="review-list">
+    {% for item in review %}
+      <div class="review-card
+        {% if is_official %}{{ 'review-correct' if item.is_correct else ('review-wrong' if item.chosen else 'review-unanswered') }}{% endif %}">
+        <div class="review-head">
+          <span class="qnum">Küsimus {{ item.id }}</span>
+          <span class="review-section">{{ item.section }}</span>
+          {% if is_official %}
+            {% if item.is_correct %}
+              <span class="badge badge-correct">Õige</span>
+            {% elif item.chosen %}
+              <span class="badge badge-wrong">Vale</span>
+            {% else %}
+              <span class="badge badge-unanswered">Vastamata</span>
+            {% endif %}
+          {% endif %}
+        </div>
+        <p class="question-text">{{ item.question }}</p>
+        <ul class="review-options">
+          {% for letter, text in item.options.items() %}
+            <li class="
+              {% if is_official and letter == item.correct_letter %}opt-correct{% endif %}
+              {% if letter == item.chosen and not (is_official and item.is_correct) %}opt-chosen-wrong{% endif %}
+              {% if letter == item.chosen and is_official and item.is_correct %}opt-chosen-correct{% endif %}
+            ">
+              <strong>{{ letter }}.</strong> {{ text }}
+              {% if letter == item.chosen %}<em>(sinu valik)</em>{% endif %}
+              {% if is_official and letter == item.correct_letter %}<em>(õige vastus)</em>{% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div class="cta-row">
+    <a class="btn" href="{{ url_for('quiz_view') }}">Tee test uuesti</a>
+    <a class="btn btn-primary" href="{{ url_for('index') }}">Tagasi avalehele</a>
+  </div>
+</section>
+{% endblock %}

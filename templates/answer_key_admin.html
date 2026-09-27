@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Vastuste võti — Bioloogiaolümpiaad{% endblock %}
+
+{% block content %}
+<section class="admin">
+  <h1>Vastuste võtme haldus</h1>
+  <p>
+    Selle vooru ametlik vastuste võti ei pruugi veel avalik olla. Kui TÜ Teaduskool selle avaldab,
+    sisesta iga küsimuse õige vastusevariant (A–E) allpool ja salvesta. Pärast salvestamist hindab
+    rakendus kõiki uusi testi katseid automaatselt.
+  </p>
+
+  <p class="active-set-note">Aktiivne aastakäik: <strong>{{ active_meta.label }}</strong></p>
+
+  {% if key_data.official %}
+    <div class="notice notice-success">
+      Vastuste võti on praegu sisestatud (loetakse ametlikuks). Allikas: {{ key_data.source or "märkimata" }}.
+    </div>
+  {% else %}
+    <div class="notice">Vastuste võtit ei ole veel sisestatud — rakendus töötab harjutusrežiimis.</div>
+  {% endif %}
+
+  <div class="import-key-box">
+    <h2>Impordi vastuste võti PDF-lingilt</h2>
+    <p>
+      Kleebi TÜ Teaduskooli vastuste lehe PDF-i link (nt kujul
+      <code>TK_EBO_GÜMN_PV_vastused_2024_25.pdf</code>) ja rakendus tuvastab automaatselt iga
+      küsimuse õige tähe.
+    </p>
+    <form method="post" class="import-key-form">
+      <input type="hidden" name="action" value="import_url">
+      <input type="url" name="answer_key_pdf_url"
+             placeholder="https://teaduskool.ut.ee/sites/default/files/.../TK_EBO_G%C3%9CMN_PV_vastused_....pdf"
+             required>
+      <button type="submit" class="btn btn-primary">Impordi lingilt</button>
+    </form>
+  </div>
+
+  <h2>Või sisesta vastused käsitsi</h2>
+  <form method="post">
+    <input type="hidden" name="action" value="manual">
+    <label class="source-field">
+      Allikas / märkus (nt link ametlikule võtmele):
+      <input type="text" name="source_note" value="{{ key_data.source or '' }}" placeholder="https://teaduskool.ut.ee/...">
+    </label>
+
+    <table class="key-table">
+      <thead><tr><th>Küsimus</th><th>Valdkond</th><th>Õige vastus</th></tr></thead>
+      <tbody>
+        {% for q in quiz.questions %}
+        <tr>
+          <td>{{ q.id }}</td>
+          <td>{{ q.section }}</td>
+          <td>
+            <select name="key_{{ q.id }}">
+              <option value="">—</option>
+              {% for letter in ['A', 'B', 'C', 'D', 'E'] %}
+                <option value="{{ letter }}" {% if key_data.answers.get(q.id|string) == letter %}selected{% endif %}>{{ letter }}</option>
+              {% endfor %}
+            </select>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <div class="cta-row">
+      <button type="submit" class="btn btn-primary">Salvesta vastuste võti</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

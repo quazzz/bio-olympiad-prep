@@ -1,0 +1,17 @@
+{
+  "active": "24",
+  "sets": {
+    "2025_26": {
+      "label": "2025/26 — Piirkonnavoor, gümnaasium",
+      "year": "2025/26",
+      "questions_source_url": "https://teaduskool.ut.ee/sites/default/files/2026-01/TK_EBO_G%C3%9CMN_PV_k%C3%BCsimused_2025_26.pdf",
+      "answer_key_source_url": null
+    },
+    "24": {
+      "label": "24 — Piirkonnavoor, gümnaasium",
+      "year": "24",
+      "questions_source_url": "https://teaduskool.ut.ee/sites/default/files/2025-12/TK_EBO_G%C3%9CMN_PV_k%C3%BCsimused_2024_25.pdf",
+      "answer_key_source_url": "https://teaduskool.ut.ee/sites/default/files/2025-12/TK_EBO_G%C3%9CMN_PV_vastused_2024_25.pdf"
+    }
+  }
+}

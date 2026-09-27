@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Bioloogiaolümpiaad — harjutustest{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <h1>{{ quiz.title }}</h1>
+  <p class="subtitle">Piirkonnavoor, gümnaasiumiaste (10.–12. klass) · {{ active_meta.year }}</p>
+  {% if num_sets > 1 %}
+    <p class="set-switch-note">
+      Praegu aktiivne: <strong>{{ active_meta.label }}</strong> ·
+      <a href="{{ url_for('sets_view') }}">vaheta aastakäiku ({{ num_sets }} saadaval)</a>
+    </p>
+  {% endif %}
+
+  <div class="info-grid">
+    <div class="info-card">
+      <strong>{{ num_questions }}</strong>
+      <span>valikvastustega küsimust</span>
+    </div>
+    <div class="info-card">
+      <strong>{{ quiz.time_limit_minutes }} min</strong>
+      <span>soovituslik ajalimiit</span>
+    </div>
+    <div class="info-card">
+      <strong>1 punkt</strong>
+      <span>iga õige vastuse eest, vale vastus miinuspunkte ei anna</span>
+    </div>
+  </div>
+
+  {% if not key_is_official %}
+  <div class="notice">
+    <strong>Harjutusrežiim:</strong> selle vooru ametlikku vastuste võtit ei ole veel avaldatud, seega
+    ei näita rakendus praegu, kas Sinu vastused olid õiged. Sinu valikud salvestatakse ja neid saab
+    testi lõpus üle vaadata. Niipea kui TÜ Teaduskool ametliku vastuste võtme avaldab, sisesta see
+    <a href="{{ url_for('answer_key_admin') }}">siia lehele</a> ja rakendus hakkab automaatselt punkte
+    arvestama.
+  </div>
+  {% else %}
+  <div class="notice notice-success">
+    Vastuste võti on sisestatud — test hindab Sinu vastuseid automaatselt.
+  </div>
+  {% endif %}
+
+  <div class="cta-row">
+    <a class="btn btn-primary" href="{{ url_for('quiz_view') }}">Alusta testi →</a>
+  </div>
+
+  <p class="source-note">
+    Küsimused pärinevad ametlikust PDF-ist ja need on masinloetavaks tehtud <code>parser.py</code>
+    skripti abil (vt allikat: <a href="{{ quiz.source_url }}" target="_blank" rel="noopener">TK_EBO_GÜMN_PV_küsimused_2025_26.pdf</a>).
+  </p>
+</section>
+{% endblock %}

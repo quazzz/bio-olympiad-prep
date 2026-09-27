@@ -1,0 +1,178 @@
+# Bioloogiaolümpiaad — harjutustest (Flask)
+
+A Flask web app that turns the official **Eesti koolinoorte bioloogiaolümpiaad**
+(Estonian National Biology Olympiad) regional-round question PDF for the
+2025/26 gümnaasiumiaste (grades 10–12) into an interactive practice quiz.
+
+Source PDF: `TK_EBO_GÜMN_PV_küsimused_2025_26.pdf`
+https://teaduskool.ut.ee/sites/default/files/2026-01/TK_EBO_G%C3%9CMN_PV_k%C3%BCsimused_2025_26.pdf
+
+## What's included
+
+```
+bio_quiz/
+├── app.py                     Flask application (quiz, grading, results, sets, imports)
+├── parser.py                  Extracts questions/options/sections from a questions PDF
+├── answer_key_parser.py       Extracts the official answer key from a "vastused" PDF
+├── downloader.py              Fetches a PDF from a URL (used by both import features)
+├── requirements.txt
+├── data/
+│   ├── imports_tmp/           Scratch space for freshly-downloaded PDFs
+│   └── sets/
+│       ├── index.json         Registry of all imported years + which one is active
+│       └── 2025_26/
+│           ├── questions.json     50 parsed questions (pre-generated, ready to use)
+│           └── answer_key.json    Answer-key store (empty until filled — see below)
+├── source_pdf/
+│   ├── extracted_text.txt             Cached plain text of the 2025/26 questions PDF
+│   └── answer_key_sample_2024_25.txt  Cached plain text of a sample answer-key PDF
+├── templates/                 Jinja2 HTML templates
+└── static/style.css           Styling
+```
+
+Every year you import lives in its own `data/sets/<slug>/` folder, so you
+can keep multiple years side by side and switch between them from the
+**Aastakäigud** ("Years") page.
+
+## Running it
+
+```bash
+pip install -r requirements.txt --break-system-packages   # or use a venv
+python app.py
+```
+
+Then open **http://127.0.0.1:5000** in your browser.
+
+## Importing another year's PDF from a link (new!)
+
+You don't need to touch the command line for this — it's built into the app:
+
+1. Open the app and click **"+ Impordi PDF"** (or go to `/import`).
+2. Paste in:
+   - a short label for the round, e.g. `2024/25`
+   - the link to that year's **questions PDF** (required)
+   - the link to that year's **answer-key PDF** (optional, e.g. a
+     `TK_EBO_GÜMN_PV_vastused_YYYY_YY.pdf` link like
+     `https://teaduskool.ut.ee/sites/default/files/2025-12/TK_EBO_G%C3%9CMN_PV_vastused_2024_25.pdf`)
+3. Click **"Lae alla ja parsi"**. The app downloads both PDFs, parses the
+   questions with `parser.py` and (if given) the answers with
+   `answer_key_parser.py`, and stores them as a brand-new, independent
+   question set.
+4. Go to **/sets** ("Aastakäigud") any time to switch which year you're
+   currently practicing.
+
+Each imported year gets its own folder under `data/sets/<slug>/` with its
+own `questions.json` and `answer_key.json`, so importing a new year never
+overwrites an older one.
+
+### Importing just the answer key later
+
+If you already have a question set loaded but its answer key wasn't out
+yet, go to **"Vastuste võti"** (`/answer-key`) — there's an **"Impordi
+vastuste võti PDF-lingilt"** box at the top where you can paste the
+answer-key PDF link on its own. It parses the same two-column
+`Küsimuse number / VASTUS (täht)` table format TÜ Teaduskool uses and fills
+in the key automatically. You can still fine-tune or fill in gaps by hand
+in the table below it.
+
+### How the answer-key parser works
+
+The official answer sheet lays 50 answers out as a two-column table
+(questions 1–25 on the left, 26–50 on the right). When the PDF's text is
+extracted, the two columns interleave line-by-line, e.g.:
+
+```
+1. A 26. C
+2. C 27. C
+...
+```
+
+`answer_key_parser.py` just scans the whole extracted text for every
+`<number>. <letter A–E>` pattern, which is robust to that interleaving and
+to the odd stray label ("Punkte kokku:", "Parandaja nimi ja allkiri:")
+that ends up mixed in near the bottom of the page. It's driven by the same
+idea as the questions parser — no hardcoded coordinates, just pattern
+matching on the text TÜ Teaduskool consistently uses across years.
+
+### If a year's PDF has a different layout
+
+Both parsers assume the layout TÜ Teaduskool has used across recent years
+(Roman-numeral sections, "Küsimus N", A–E options; two-column "N. letter"
+answer table). If a particular year's PDF is laid out differently, the
+import may find zero or partial results — the app will tell you how many
+questions/answers it found so you can spot that. In that case, open
+`parser.py` / `answer_key_parser.py` and adjust the regular expressions to
+match that year's format; both scripts can also be run standalone (see
+below) to iterate faster than through the web form.
+
+## Re-parsing the PDF yourself (command line)
+
+`data/questions.json` is already generated and ready to use, so you don't
+have to do this — but if you ever download an updated/different version of
+the PDF (e.g. next year's round, or the answer key document once released),
+you can regenerate it:
+
+```bash
+# From a real PDF file:
+python parser.py path/to/olympiad.pdf
+
+# Download straight from a URL and parse it:
+python parser.py --url "https://teaduskool.ut.ee/.../TK_EBO_G%C3%9CMN_PV_k%C3%BCsimused_2024_25.pdf" --out data/sets/2024_25/questions.json
+
+# From a plain-text dump (e.g. copy-pasted content):
+python parser.py --text path/to/text.txt
+```
+
+Similarly, `answer_key_parser.py` can be run standalone against a PDF, a
+URL-downloaded file, or plain text:
+
+```bash
+python answer_key_parser.py path/to/vastused.pdf --num-questions 50 --out data/sets/2024_25/answer_key.json
+python answer_key_parser.py --text path/to/answers_text.txt --num-questions 50
+```
+
+The parser looks for:
+- Roman-numeral section headings (`I Rakubioloogia ja biokeemia`, `II ...`, etc.)
+- `Küsimus <n>` markers starting each question
+- Answer options as lines beginning with `A.`, `B.`, `C.`, `D.`, `E.`
+
+It flags any question whose stem mentions a figure/table/graph
+(`joonis`, `pilt`, `tabel`, ...) with `"has_figure_reference": true`, since
+those figures live in the PDF as images and are **not** reproduced by the
+text extraction — the quiz UI shows a small warning badge on those
+questions so you know the original had a diagram you're missing.
+
+## About grading — no official answer key yet
+
+As of when this app was built, **TÜ Teaduskool had not yet published the
+official answer key** for this specific round. Rather than guess at answers
+and risk telling you something wrong is right, the app ships in **practice
+mode**:
+
+- You can take the full 50-question test with a countdown timer.
+- Your picks are recorded and shown to you afterward for review.
+- The app does **not** claim to know which choice is correct until you tell it.
+
+Once the official key is published:
+
+1. Go to **/answer-key** (linked in the nav bar) in the running app.
+2. Pick the correct letter (A–E) for each question.
+3. Save. The app now grades every future attempt automatically and shows a
+   correct/incorrect breakdown per question and per topic section.
+
+You can also skip the UI and edit `data/answer_key.json` directly:
+
+```json
+{
+  "official": true,
+  "source": "https://teaduskool.ut.ee/... (link to the published key)",
+  "answers": { "1": "D", "2": "D", "3": "E", "...": "..." }
+}
+```
+
+## Notes
+
+- This is an unofficial, personal study tool — not affiliated with TÜ Teaduskool.
+- No login/auth is implemented; it's meant to run locally on your own machine.
+- The countdown timer is client-side (JavaScript) and auto-submits the form
+  when the 120-minute limit runs out, mirroring the real exam's time limit.

@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Impordi PDF — Bioloogiaolümpiaad{% endblock %}
+
+{% block content %}
+<section class="import">
+  <h1>Impordi uus aastakäik</h1>
+  <p>
+    Kleebi TÜ Teaduskooli kodulehelt vastava aasta piirkonnavooru <strong>küsimustiku PDF-i link</strong>
+    (kohustuslik) ja soovi korral ka <strong>vastuste lehe PDF-i link</strong>, kui see on juba avaldatud.
+    Rakendus laeb failid alla, tuvastab sektsioonid, küsimused ja vastusevariandid ning (kui vastuste
+    link on antud) ka õiged vastused.
+  </p>
+
+  <form method="post" class="import-form">
+    <label>
+      Aastakäigu / vooru nimetus
+      <input type="text" name="year_label" placeholder="nt 2024/25 või 2026/27" required>
+    </label>
+
+    <label>
+      Küsimustiku PDF-i link <span class="required">*</span>
+      <input type="url" name="questions_pdf_url"
+             placeholder="https://teaduskool.ut.ee/sites/default/files/.../TK_EBO_G%C3%9CMN_PV_k%C3%BCsimused_....pdf"
+             required>
+    </label>
+
+    <label>
+      Vastuste lehe PDF-i link (valikuline)
+      <input type="url" name="answer_key_pdf_url"
+             placeholder="https://teaduskool.ut.ee/sites/default/files/.../TK_EBO_G%C3%9CMN_PV_vastused_....pdf">
+    </label>
+
+    <div class="cta-row">
+      <button type="submit" class="btn btn-primary">Lae alla ja parsi</button>
+    </div>
+  </form>
+
+  <div class="notice">
+    <strong>Kuidas see töötab:</strong> parser eeldab sama struktuuri, mida TÜ Teaduskool tavapäraselt
+    kasutab — rooma numbritega sektsioonipealkirjad (I, II, III, ...), küsimused kujul
+    "Küsimus &lt;number&gt;" ning vastusevariandid kujul "A. ... B. ... C. ... D. ... E. ...".
+    Kui mõne aasta PDF-i ülesehitus erineb sellest oluliselt, ei pruugi automaatne parsimine kõiki
+    küsimusi õigesti tuvastada — sellisel juhul kontrolli tulemust ja vajadusel kohanda
+    <code>parser.py</code> / <code>answer_key_parser.py</code> faili.
+  </div>
+</section>
+{% endblock %}
