@@ -63,7 +63,7 @@ OPTION_RE = re.compile(
     r"^([A-E])\.\s+(.*?)(?=\n[A-E]\.\s|\Z)", re.MULTILINE | re.DOTALL
 )
 
-FIGURE_HINT_WORDS = ("joonis", "pilt", "röntgenpildil", "graafik", "tabel")
+FIGURE_HINT_WORDS = ("joonis", "pilt", "pildil", "skeem", "graafik", "tabel")
 
 
 def extract_text_from_pdf(pdf_path: Path) -> str:

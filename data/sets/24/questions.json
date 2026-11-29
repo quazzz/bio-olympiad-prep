@@ -14,7 +14,8 @@
         "D": "3, 5",
         "E": "5"
       },
-      "has_figure_reference": false
+      "has_figure_reference": false,
+      "figures": []
     },
     {
       "id": 2,
@@ -27,7 +28,10 @@
         "D": "Nukleiinhape",
         "E": "Kolesterool"
       },
-      "has_figure_reference": false
+      "has_figure_reference": false,
+      "figures": [
+        "q2_1.png"
+      ]
     },
     {
       "id": 3,
@@ -40,7 +44,8 @@
         "D": "Pro-apoptootiliste valkude aktiveerimine",
         "E": "Mutatsioon p53 geenis"
       },
-      "has_figure_reference": false
+      "has_figure_reference": false,
+      "figures": []
     },
     {
       "id": 4,
@@ -53,7 +58,8 @@
         "D": "Keratiin",
         "E": "Intermediaarsed filamendid"
       },
-      "has_figure_reference": false
+      "has_figure_reference": false,
+      "figures": []
     },
     {
       "id": 5,
@@ -66,7 +72,8 @@
         "D": "Hepatotsüütides",
         "E": "Erütroblastides"
       },
-      "has_figure_reference": false
+      "has_figure_reference": false,
+      "figures": []
     },
     {
       "id": 6,
@@ -79,7 +86,8 @@
         "D": "1, 2, 3",
         "E": "Mitte ühegi"
       },
-      "has_figure_reference": false
+      "has_figure_reference": false,
+      "figures": []
     },
     {
       "id": 7,
@@ -92,7 +100,8 @@
         "D": "Uute antibiootikumide arendustempo on oluliselt langenud",
         "E": "Antibiootikumid ei aita viirusnakkuste vastu"
       },
-      "has_figure_reference": false
+      "has_figure_reference": false,
+      "figures": []
     },
     {
       "id": 8,
@@ -105,7 +114,10 @@
         "D": "1-4-3-2",
         "E": "1-2-3-4"
       },
-      "has_figure_reference": true
+      "has_figure_reference": true,
+      "figures": [
+        "q8_1.png"
+      ]
     },
     {
       "id": 9,
@@ -118,7 +130,8 @@
         "D": "1, 5, 6, 7",
         "E": "Kõik variandid"
       },
-      "has_figure_reference": false
+      "has_figure_reference": false,
+      "figures": []
     },
     {
       "id": 10,
@@ -131,7 +144,8 @@
         "D": "2, 4, 7",
         "E": "3, 5, 6"
       },
-      "has_figure_reference": false
+      "has_figure_reference": false,
+      "figures": []
     },
     {
       "id": 11,
@@ -144,7 +158,8 @@
         "D": "Ribosoom",
         "E": "Kapsiid"
       },
-      "has_figure_reference": false
+      "has_figure_reference": false,
+      "figures": []
     },
     {
       "id": 12,
@@ -157,7 +172,8 @@
         "D": "Närvirakkude ainuke energiaallikas",
         "E": "Glükoosist energia tootmiseks on vaja hapnikku"
       },
-      "has_figure_reference": false
+      "has_figure_reference": false,
+      "figures": []
     },
     {
       "id": 13,
@@ -170,7 +186,8 @@
         "D": "Üldiselt üliresistentsed antibiootikumidele",
         "E": "Paljud liigid toodavad endospoore"
       },
-      "has_figure_reference": false
+      "has_figure_reference": false,
+      "figures": []
     },
     {
       "id": 14,
@@ -183,7 +200,8 @@
         "D": "Enamasti üheahelaline DNA",
         "E": "Võib esineda ekstrakromosomaalne geneetiline element"
       },
-      "has_figure_reference": false
+      "has_figure_reference": false,
+      "figures": []
     },
     {
       "id": 15,
@@ -196,7 +214,8 @@
         "D": "1, 2, 3",
         "E": "1, 2, 3, 5"
       },
-      "has_figure_reference": false
+      "has_figure_reference": false,
+      "figures": []
     },
     {
       "id": 16,
@@ -209,7 +228,8 @@
         "D": "Enamiku tekkinud mutatsioonide osas valikut ei toimu",
         "E": "Geenitriivi käigus fikseeruvad populatsioonis selgelt positiivse mõjuga alleelid"
       },
-      "has_figure_reference": false
+      "has_figure_reference": false,
+      "figures": []
     },
     {
       "id": 17,
@@ -222,7 +242,8 @@
         "D": "roomajad, kahepaiksed",
         "E": "roomajad, linnud, imetajad"
       },
-      "has_figure_reference": false
+      "has_figure_reference": false,
+      "figures": []
     },
     {
       "id": 18,
@@ -235,7 +256,8 @@
         "D": "2, 4",
         "E": "2, 3, 5"
       },
-      "has_figure_reference": false
+      "has_figure_reference": false,
+      "figures": []
     },
     {
       "id": 19,
@@ -248,7 +270,8 @@
         "D": "Ksüleem – juhtkude",
         "E": "Kollenhüüm – tugikude"
       },
-      "has_figure_reference": false
+      "has_figure_reference": false,
+      "figures": []
     },
     {
       "id": 20,
@@ -261,7 +284,8 @@
         "D": "2, 3, 5",
         "E": "1, 3, 5"
       },
-      "has_figure_reference": false
+      "has_figure_reference": false,
+      "figures": []
     },
     {
       "id": 21,
@@ -274,7 +298,8 @@
         "D": "4, 2, 1, 5, 3",
         "E": "2, 4, 1, 3, 5"
       },
-      "has_figure_reference": false
+      "has_figure_reference": false,
+      "figures": []
     },
     {
       "id": 22,
@@ -287,7 +312,8 @@
         "D": "2, 3, 4, 5, 6",
         "E": "1, 3, 4, 5"
       },
-      "has_figure_reference": false
+      "has_figure_reference": false,
+      "figures": []
     },
     {
       "id": 23,
@@ -300,7 +326,8 @@
         "D": "Desmosoom",
         "E": "Endoplasmaatiline retiikulum"
       },
-      "has_figure_reference": false
+      "has_figure_reference": false,
+      "figures": []
     },
     {
       "id": 24,
@@ -313,7 +340,8 @@
         "D": "Karnivoorsetel taimedel on välja arenenud spetsiaalsed mehhanismid saagi ahvatlemiseks ja kinnipüüdmiseks",
         "E": "Need taimed võivad kinni püüda väikseid imetajaid ja putukaid"
       },
-      "has_figure_reference": false
+      "has_figure_reference": false,
+      "figures": []
     },
     {
       "id": 26,
@@ -326,7 +354,8 @@
         "D": "2, 5",
         "E": "2"
       },
-      "has_figure_reference": false
+      "has_figure_reference": false,
+      "figures": []
     },
     {
       "id": 27,
@@ -339,7 +368,8 @@
         "D": "2, 3, 6",
         "E": "2, 5"
       },
-      "has_figure_reference": false
+      "has_figure_reference": false,
+      "figures": []
     },
     {
       "id": 28,
@@ -352,7 +382,8 @@
         "D": "Lindude",
         "E": "Imetajate"
       },
-      "has_figure_reference": false
+      "has_figure_reference": false,
+      "figures": []
     },
     {
       "id": 29,
@@ -365,7 +396,8 @@
         "D": "vasarhai „vasar“ töötab veealuse purjena ja vasarhai kulutab liikumiseks vähem energiat kui delfiin.",
         "E": "vasarhai põhiainevahetuse energiakulu on suurem kui delfiinil."
       },
-      "has_figure_reference": false
+      "has_figure_reference": false,
+      "figures": []
     },
     {
       "id": 30,
@@ -378,7 +410,8 @@
         "D": "Tsöloomi esinemine",
         "E": "Suguta ja suguliselt paljuneva elustaadiumi vaheldumine"
       },
-      "has_figure_reference": false
+      "has_figure_reference": false,
+      "figures": []
     },
     {
       "id": 31,
@@ -391,7 +424,8 @@
         "D": "Lõhelised",
         "E": "Heeringalised"
       },
-      "has_figure_reference": false
+      "has_figure_reference": false,
+      "figures": []
     },
     {
       "id": 32,
@@ -404,7 +438,8 @@
         "D": "Mageveekarpide vastsed parasiteerivad peamiselt kullestel",
         "E": "Mereveekarbid on kogu elu kinnitunud substraadile ega liigu"
       },
-      "has_figure_reference": false
+      "has_figure_reference": false,
+      "figures": []
     },
     {
       "id": 33,
@@ -417,7 +452,10 @@
         "D": "D",
         "E": "E"
       },
-      "has_figure_reference": true
+      "has_figure_reference": true,
+      "figures": [
+        "q33_1.png"
+      ]
     },
     {
       "id": 34,
@@ -430,7 +468,8 @@
         "D": "fibrinogeen",
         "E": "odontiin"
       },
-      "has_figure_reference": false
+      "has_figure_reference": false,
+      "figures": []
     },
     {
       "id": 35,
@@ -443,7 +482,8 @@
         "D": "Retsipiendi rakke ja doonori seerumit",
         "E": "Retsipiendi seerumit ja doonori plasmat"
       },
-      "has_figure_reference": false
+      "has_figure_reference": false,
+      "figures": []
     },
     {
       "id": 36,
@@ -456,7 +496,8 @@
         "D": "2. tüüpi diabeedi puhul ei toodeta praktiliselt üldse insuliini",
         "E": "Insuliin aktiveerib maksas glükogenolüüsi"
       },
-      "has_figure_reference": false
+      "has_figure_reference": false,
+      "figures": []
     },
     {
       "id": 37,
@@ -469,7 +510,8 @@
         "D": "3, 1, 7, 8, 4, 2, 6, 5",
         "E": "3, 1, 7, 8, 2, 4, 6, 5"
       },
-      "has_figure_reference": false
+      "has_figure_reference": false,
+      "figures": []
     },
     {
       "id": 38,
@@ -482,7 +524,8 @@
         "D": "Need geenid pärinevad erinevatest liikidest, kuid neil on täpselt sama funktsioon",
         "E": "Need geenid määravad samu fenotüüpe erinevates liikides"
       },
-      "has_figure_reference": false
+      "has_figure_reference": false,
+      "figures": []
     },
     {
       "id": 39,
@@ -495,7 +538,10 @@
         "D": "Klinefelteri sündroom",
         "E": "Downi sündroom"
       },
-      "has_figure_reference": true
+      "has_figure_reference": true,
+      "figures": [
+        "q39_1.png"
+      ]
     },
     {
       "id": 40,
@@ -508,7 +554,8 @@
         "D": "100% IAIB",
         "E": "Ei saa öelda"
       },
-      "has_figure_reference": false
+      "has_figure_reference": false,
+      "figures": []
     },
     {
       "id": 41,
@@ -521,7 +568,8 @@
         "D": "9 lillat: 3 punast: 3 valget: 1 sinine",
         "E": "9 lillat: 2 punast: 2 sinist: 3 valge"
       },
-      "has_figure_reference": false
+      "has_figure_reference": false,
+      "figures": []
     },
     {
       "id": 42,
@@ -534,7 +582,10 @@
         "D": "Tõenäosus, et sünnib pähklipruunide silmadega laps, on 25%, helepruunide silmadega 50% ja pruunide silmadega 25%.",
         "E": "Tõenäosus, et sünnib pruunide silmadega laps, on 50% ,ja pähklipruunide silmadega 50%."
       },
-      "has_figure_reference": false
+      "has_figure_reference": false,
+      "figures": [
+        "q42_1.png"
+      ]
     },
     {
       "id": 43,
@@ -547,7 +598,8 @@
         "D": "See toimib kairomoonina taime- ja mardikaliigi vahel ning allomoonina mardika- ja herilaseliigi vahel.",
         "E": "See toimib kairomoonina taime- ja herilaseliigi ning samuti mardika- ja herilaseliigi vahel."
       },
-      "has_figure_reference": false
+      "has_figure_reference": false,
+      "figures": []
     },
     {
       "id": 44,
@@ -560,7 +612,8 @@
         "D": "Mõnede jalgade loovutamine, et kiskjat segadusse ajada",
         "E": "Keha esiosa üles tõstmine ja jalgade laiali ajamine, et suurem tunduda"
       },
-      "has_figure_reference": false
+      "has_figure_reference": false,
+      "figures": []
     },
     {
       "id": 45,
@@ -573,7 +626,8 @@
         "D": "Kormoranid toituvad lisaks kaladele ka vetikatest ja veealustest taimedest.",
         "E": "Kormoranide sulestikul puudub veekindlus, seega vettib see alati kokkupuutel veega."
       },
-      "has_figure_reference": false
+      "has_figure_reference": false,
+      "figures": []
     },
     {
       "id": 46,
@@ -586,7 +640,8 @@
         "D": "Nad mõjutavad peamiselt kultuurtaimi ja koduloomi",
         "E": "Nad võivad kaasa tuua haigusi või parasiite, mis hakkavad kahjustama kohalikke liike"
       },
-      "has_figure_reference": false
+      "has_figure_reference": false,
+      "figures": []
     },
     {
       "id": 47,
@@ -599,7 +654,8 @@
         "D": "Tegemist on neutralismiga",
         "E": "Tegemist on amensalismiga"
       },
-      "has_figure_reference": false
+      "has_figure_reference": false,
+      "figures": []
     },
     {
       "id": 48,
@@ -612,7 +668,10 @@
         "D": "D",
         "E": "Ükski mudel ei vasta kirjeldatud olukorrale."
       },
-      "has_figure_reference": false
+      "has_figure_reference": false,
+      "figures": [
+        "q48_1.png"
+      ]
     },
     {
       "id": 49,
@@ -625,7 +684,8 @@
         "D": "2, 3, 4",
         "E": "2, 4, 6"
       },
-      "has_figure_reference": false
+      "has_figure_reference": false,
+      "figures": []
     },
     {
       "id": 50,
@@ -638,7 +698,8 @@
         "D": "See on osa nende paaritustantsust",
         "E": "Jaanalinnud ei pistagi enda pead liiva alla, tegemist on müüdiga"
       },
-      "has_figure_reference": false
+      "has_figure_reference": false,
+      "figures": []
     }
   ]
 }

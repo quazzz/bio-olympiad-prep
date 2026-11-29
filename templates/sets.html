@@ -19,6 +19,12 @@
             {% else %}
               <span class="tag tag-warn">vastuste võti puudub</span>
             {% endif %}
+            ·
+            {% if s.figures_extracted %}
+              {{ s.num_figures }} joonist
+            {% else %}
+              joonised laaditakse esimesel avamisel
+            {% endif %}
           </p>
           {% if s.meta.questions_source_url %}
             <p class="set-source"><a href="{{ s.meta.questions_source_url }}" target="_blank" rel="noopener">küsimuste PDF ↗</a>
@@ -29,6 +35,11 @@
           {% endif %}
         </div>
         <div class="set-card-action">
+          {% if s.meta.questions_source_url %}
+            <form method="post" action="{{ url_for('reextract_figures', set_id=s.id) }}">
+              <button type="submit" class="btn btn-small" title="Laadi PDF uuesti ja eralda kõik pildid">↻ Joonised</button>
+            </form>
+          {% endif %}
           {% if s.id == active_id %}
             <span class="btn btn-active" aria-disabled="true">Aktiivne</span>
           {% else %}

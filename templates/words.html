@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block title %}Minu sõnad — Bioloogiaolümpiaad{% endblock %}
+
+{% block content %}
+<section class="words-page">
+  <h1>Minu sõnad</h1>
+  <p class="subtitle">
+    Sõnad ja terminid, mida Sa veel ei tea. Lisa neid testi ajal: märgista sõna küsimuse tekstis
+    ja vajuta <strong>„Lisa Minu sõnadesse"</strong>. Kirjuta juurde oma selgitus ja märgi sõna
+    selgeks, kui oled selle ära õppinud.
+  </p>
+
+  {% if not words %}
+    <div class="notice">
+      Sinu list on veel tühi. Ava <a href="{{ url_for('quiz_view') }}">test</a>, märgista mõni
+      tundmatu sõna ja lisa see siia.
+    </div>
+  {% else %}
+    <div class="words-toolbar">
+      <input type="search" id="word-filter" placeholder="Otsi sõna või selgitust…" aria-label="Otsi">
+      <div class="words-tabs" role="tablist">
+        <button type="button" class="words-tab active" data-show="open">Õppimata (<span id="cnt-open">{{ num_open }}</span>)</button>
+        <button type="button" class="words-tab" data-show="learned">Selged (<span id="cnt-learned">{{ words|length - num_open }}</span>)</button>
+        <button type="button" class="words-tab" data-show="all">Kõik (<span id="cnt-all">{{ words|length }}</span>)</button>
+      </div>
+    </div>
+
+    <div class="word-list" id="word-list">
+      {% for w in words %}
+        <article class="word-card {% if w.learned %}word-learned{% endif %}" data-id="{{ w.id }}"
+                 data-search="{{ (w.term ~ ' ' ~ w.note)|lower }}">
+          <header class="word-head">
+            <h2 class="word-term">{{ w.term }}</h2>
+            <div class="word-actions">
+              <label class="word-learned-toggle">
+                <input type="checkbox" class="js-learned" {% if w.learned %}checked{% endif %}> selge
+              </label>
+              <button type="button" class="btn-link js-delete" title="Kustuta">🗑</button>
+            </div>
+          </header>
+
+          <label class="word-note-label">
+            Minu selgitus
+            <textarea class="js-note" rows="2" placeholder="Mida see tähendab? (salvestub automaatselt)">{{ w.note }}</textarea>
+          </label>
+          <span class="word-saved" hidden>salvestatud ✓</span>
+
+          {% if w.contexts %}
+            <details class="word-contexts">
+              <summary>Kus see esines ({{ w.contexts|length }})</summary>
+              <ul>
+                {% for c in w.contexts %}
+                  <li>
+                    {% if c.question_id %}
+                      <strong>{{ set_labels.get(c.set_id, c.set_id) }}, küsimus {{ c.question_id }}:</strong>
+                    {% endif %}
+                    {{ c.snippet }}
+                  </li>
+                {% endfor %}
+              </ul>
+            </details>
+          {% endif %}
+          <p class="word-meta">Lisatud {{ w.added_at[:10] }}</p>
+        </article>
+      {% endfor %}
+    </div>
+    <p id="word-empty" class="notice" hidden>Selles vaates pole sõnu.</p>
+  {% endif %}
+</section>
+
+<script>
+(function () {
+  const api = "{{ url_for('api_words_list') }}";
+  const list = document.getElementById('word-list');
+  if (!list) return;
+  let show = 'open';
+
+  function counts() {
+    const cards = [...list.querySelectorAll('.word-card')];
+    const learned = cards.filter(c => c.classList.contains('word-learned')).length;
+    document.getElementById('cnt-open').textContent = cards.length - learned;
+    document.getElementById('cnt-learned').textContent = learned;
+    document.getElementById('cnt-all').textContent = cards.length;
+    const nav = document.getElementById('vocab-count');
+    if (nav) { nav.textContent = cards.length - learned; nav.hidden = cards.length - learned <= 0; }
+  }
+
+  function applyFilter() {
+    const q = document.getElementById('word-filter').value.trim().toLowerCase();
+    let visible = 0;
+    list.querySelectorAll('.word-card').forEach(c => {
+      const learned = c.classList.contains('word-learned');
+      const okTab = show === 'all' || (show === 'learned') === learned;
+      const okSearch = !q || c.dataset.search.includes(q);
+      c.hidden = !(okTab && okSearch);
+      if (!c.hidden) visible++;
+    });
+    document.getElementById('word-empty').hidden = visible > 0;
+  }
+
+  async function patch(id, body) {
+    const res = await fetch(api + '/' + id, {
+      method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    });
+    if (!res.ok) throw new Error('Salvestamine ebaõnnestus');
+    return res.json();
+  }
+
+  document.querySelectorAll('.words-tab').forEach(t => t.addEventListener('click', () => {
+    document.querySelectorAll('.words-tab').forEach(x => x.classList.toggle('active', x === t));
+    show = t.dataset.show;
+    applyFilter();
+  }));
+  document.getElementById('word-filter').addEventListener('input', applyFilter);
+
+  list.addEventListener('change', async (e) => {
+    if (!e.target.classList.contains('js-learned')) return;
+    const card = e.target.closest('.word-card');
+    await patch(card.dataset.id, { learned: e.target.checked });
+    card.classList.toggle('word-learned', e.target.checked);
+    counts();
+    applyFilter();
+  });
+
+  list.addEventListener('input', (e) => {
+    if (!e.target.classList.contains('js-note')) return;
+    const card = e.target.closest('.word-card');
+    clearTimeout(card._t);
+    card._t = setTimeout(async () => {
+      await patch(card.dataset.id, { note: e.target.value });
+      card.dataset.search = (card.querySelector('.word-term').textContent + ' ' + e.target.value).toLowerCase();
+      const s = card.querySelector('.word-saved');
+      s.hidden = false;
+      setTimeout(() => (s.hidden = true), 1500);
+    }, 500);
+  });
+
+  list.addEventListener('click', async (e) => {
+    if (!e.target.classList.contains('js-delete')) return;
+    const card = e.target.closest('.word-card');
+    const term = card.querySelector('.word-term').textContent;
+    if (!confirm('Kustutada „' + term + '" listist?')) return;
+    const res = await fetch(api + '/' + card.dataset.id, { method: 'DELETE' });
+    if (res.ok) { card.remove(); counts(); applyFilter(); }
+  });
+
+  applyFilter();
+})();
+</script>
+{% endblock %}

@@ -176,3 +176,29 @@ You can also skip the UI and edit `data/answer_key.json` directly:
 - No login/auth is implemented; it's meant to run locally on your own machine.
 - The countdown timer is client-side (JavaScript) and auto-submits the form
   when the 120-minute limit runs out, mirroring the real exam's time limit.
+
+## Pictures from the PDF (figures)
+
+`figure_extractor.py` finds every picture in the questions PDF (raster images,
+chemical structures, vector diagrams and line-drawn tables), renders that part
+of the page to a PNG and attaches it to the question it belongs to (the last
+"Küsimus N" heading above it). The images are stored in
+`data/sets/<set>/figures/` and shown under the question text in the quiz and in
+the results review. Click an image to open it full size.
+
+- New imports extract figures automatically.
+- Older sets get their figures the first time the quiz is opened (the PDF is
+  downloaded from the saved link), or press **↻ Joonised** on the *Aastakäigud* page.
+- From the command line: `python figure_extractor.py --set 2025_26`
+  (or `python figure_extractor.py path/to/file.pdf --set 2025_26`).
+
+## "Minu sõnad" — words I don't know yet
+
+While doing the quiz (or reviewing results), select a word or phrase with the
+mouse and click **„Lisa Minu sõnadesse"**. The word is saved together with the
+sentence and question it came from. The **Minu sõnad** page lists all saved
+terms: write your own explanation (saved automatically), tick **selge** when you
+have learned it, search, or delete. Saved words that you haven't learned yet are
+highlighted in the questions (inflected forms too), and hovering shows your note.
+
+Words are stored in `data/vocabulary.json` (one list per app installation).

@@ -2,6 +2,7 @@
 {% block title %}Test — Bioloogiaolümpiaad{% endblock %}
 
 {% block content %}
+<p class="words-hint">💡 Märgista hiirega sõna või termin, mida Sa ei tea, ja vajuta <strong>„Lisa Minu sõnadesse"</strong>. Kõik kogutud sõnad leiad lehelt <a href="{{ url_for('words_view') }}">Minu sõnad</a>.</p>
 <div class="quiz-layout">
   <aside class="quiz-nav" id="quiz-nav">
     <div class="timer-box">
@@ -24,16 +25,17 @@
       {% for section_title, qs in sections.items() %}
         <h2 class="section-heading">{{ loop.index }}. {{ section_title }}</h2>
         {% for q in qs %}
-          <div class="question-card" id="q{{ q.id }}" data-qid="{{ q.id }}">
+          <div class="question-card word-scope" id="q{{ q.id }}" data-qid="{{ q.id }}" data-set="{{ set_id }}">
             <div class="question-head">
               <span class="qnum">Küsimus {{ q.id }}</span>
-              {% if q.has_figure_reference %}
-                <span class="badge badge-figure" title="See küsimus viitab joonisele/pildile originaaltestis, mida see harjutusrakendus ei kuva.">
-                  ⚠ sisaldab joonist
+              {% if q.has_figure_reference and not q.figures %}
+                <span class="badge badge-figure" title="Küsimus viitab joonisele, kuid seda ei õnnestunud PDF-ist automaatselt eraldada. Vaata originaal-PDF-i.">
+                  ⚠ joonis puudub — vaata PDF-i
                 </span>
               {% endif %}
             </div>
             <p class="question-text">{{ q.question }}</p>
+            {% with figs = q.figures %}{% include "_figures.html" %}{% endwith %}
             <div class="options">
               {% for letter, text in q.options.items() %}
                 <label class="option">

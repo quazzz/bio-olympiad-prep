@@ -15,6 +15,12 @@ New in this version
   (/answer-key -> "Import from URL"): parsed with answer_key_parser.py and
   attached to whichever set it belongs to.
 - A set switcher (/sets) lets you pick which year's paper you're practicing.
+- Figures/pictures from the PDF are extracted (figure_extractor.py) and shown
+  with their question. Older sets get their figures extracted automatically
+  the first time the quiz is opened (or via the button on /sets).
+- "Minu sõnad" (/words): select any word or phrase in a question and add it
+  to your personal list of unknown terms; review, annotate and tick them off
+  later. Stored in data/vocabulary.json.
 
 Run:
     pip install -r requirements.txt --break-system-packages
@@ -25,19 +31,26 @@ Then open http://127.0.0.1:5000
 import json
 import re
 import time
+import uuid
+from datetime import datetime
 from pathlib import Path
 
-from flask import Flask, render_template, request, redirect, url_for, session, flash
+from flask import (
+    Flask, render_template, request, redirect, url_for, session, flash,
+    jsonify, send_from_directory, abort,
+)
 
 import parser as question_parser
 import answer_key_parser
-from downloader import download_pdf, DownloadError
+import figure_extractor
+from downloader import download_pdf, DownloadError, _safe_filename
 
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
 SETS_DIR = DATA_DIR / "sets"
 INDEX_PATH = SETS_DIR / "index.json"
 IMPORTS_TMP_DIR = DATA_DIR / "imports_tmp"
+VOCAB_PATH = DATA_DIR / "vocabulary.json"
 
 app = Flask(__name__)
 app.secret_key = "dev-secret-key-change-me"  # fine for local/personal use
@@ -91,6 +104,46 @@ def get_active_set_id():
     return active
 
 
+def save_quiz(set_id, quiz):
+    with (set_dir(set_id) / "questions.json").open("w", encoding="utf-8") as f:
+        json.dump(quiz, f, ensure_ascii=False, indent=2)
+
+
+def get_source_pdf(set_id):
+    """Local copy of a set's questions PDF (downloaded if not cached yet)."""
+    meta = load_index()["sets"].get(set_id, {})
+    url = meta.get("questions_source_url")
+    if not url:
+        raise DownloadError("This set has no questions PDF link saved.")
+    cached = IMPORTS_TMP_DIR / _safe_filename(url)
+    if cached.exists() and cached.stat().st_size > 0:
+        return cached
+    return download_pdf(url, IMPORTS_TMP_DIR)
+
+
+def extract_set_figures(set_id, pdf_path=None):
+    """(Re-)extract the figures of a set. Returns number of figures found."""
+    pdf_path = pdf_path or get_source_pdf(set_id)
+    figures = figure_extractor.extract_for_set(set_id, pdf_path)
+    return sum(len(v) for v in figures.values())
+
+
+def ensure_figures(set_id, quiz):
+    """
+    Sets imported before figure support have no "figures" key on their
+    questions. Extract them once, automatically, the first time they're used.
+    """
+    if not quiz["questions"] or "figures" in quiz["questions"][0]:
+        return quiz
+    try:
+        n = extract_set_figures(set_id)
+        flash(f"Leidsin PDF-ist {n} joonist ja lisasin need küsimustele.")
+    except Exception as exc:  # network down, PDF moved, ...
+        flash(f"Jooniste laadimine ebaõnnestus: {exc}. Proovi uuesti lehel 'Aastakäigud'.")
+        return quiz
+    return load_quiz(set_id)
+
+
 def ordered_sections(questions):
     """Return {section_title: [questions...]} in first-seen order."""
     sections = {}
@@ -126,12 +179,13 @@ def quiz_view():
     active_id = get_active_set_id()
     if not active_id:
         return redirect(url_for("import_set"))
-    quiz = load_quiz(active_id)
+    quiz = ensure_figures(active_id, load_quiz(active_id))
     sections = ordered_sections(quiz["questions"])
     session["quiz_started_at"] = time.time()
     return render_template(
         "quiz.html",
         quiz=quiz,
+        set_id=active_id,
         sections=sections,
         time_limit_minutes=quiz.get("time_limit_minutes", 120),
     )
@@ -213,6 +267,8 @@ def results():
                 "section": section,
                 "question": q["question"],
                 "options": q["options"],
+                "figures": q.get("figures", []),
+                "has_figure_reference": q.get("has_figure_reference", False),
                 "chosen": chosen,
                 "correct_letter": correct_letter,
                 "is_correct": is_correct,
@@ -228,6 +284,7 @@ def results():
     return render_template(
         "results.html",
         quiz=quiz,
+        set_id=set_id,
         review=review,
         section_stats=section_stats,
         answered_count=session.get("last_answered_count", 0),
@@ -255,6 +312,8 @@ def sets_view():
                 "meta": meta,
                 "num_questions": len(quiz["questions"]),
                 "has_answer_key": key.get("official", False),
+                "num_figures": sum(len(q.get("figures", [])) for q in quiz["questions"]),
+                "figures_extracted": bool(quiz["questions"]) and "figures" in quiz["questions"][0],
             }
         )
     return render_template("sets.html", sets_info=sets_info, active_id=active_id)
@@ -271,6 +330,25 @@ def select_set(set_id):
     save_index(index_data)
     flash(f"Active set switched to {index_data['sets'][set_id]['label']}.")
     return redirect(url_for("index"))
+
+
+@app.route("/sets/<set_id>/figures", methods=["POST"])
+def reextract_figures(set_id):
+    if set_id not in load_index()["sets"]:
+        abort(404)
+    try:
+        n = extract_set_figures(set_id)
+        flash(f"Joonised uuesti eraldatud: {n} pilti.")
+    except Exception as exc:
+        flash(f"Jooniste eraldamine ebaõnnestus: {exc}")
+    return redirect(url_for("sets_view"))
+
+
+@app.route("/figures/<set_id>/<path:filename>")
+def figure_file(set_id, filename):
+    if set_id not in load_index()["sets"]:
+        abort(404)
+    return send_from_directory(set_dir(set_id) / "figures", filename)
 
 
 # --------------------------------------------------------------------------
@@ -318,8 +396,13 @@ def import_set():
         )
 
         set_dir(set_id).mkdir(parents=True, exist_ok=True)
-        with (set_dir(set_id) / "questions.json").open("w", encoding="utf-8") as f:
-            json.dump(question_set, f, ensure_ascii=False, indent=2)
+        try:
+            figures = figure_extractor.extract_figures(local_pdf, set_dir(set_id) / "figures")
+        except Exception as exc:
+            figures = {}
+            flash(f"Joonised jäid eraldamata: {exc}")
+        figure_extractor.attach_figures_to_question_set(question_set, figures)
+        save_quiz(set_id, question_set)
 
         # --- Optionally download + parse the answer key too ---
         key_result_msg = ""
@@ -449,6 +532,120 @@ def answer_key_admin():
         key_data=key_data,
         active_meta=index_data["sets"][active_id],
     )
+
+
+# --------------------------------------------------------------------------
+# "Minu sõnad" — personal list of words/terms the student doesn't know yet
+# --------------------------------------------------------------------------
+def load_vocab():
+    if not VOCAB_PATH.exists():
+        return {"words": []}
+    with VOCAB_PATH.open(encoding="utf-8") as f:
+        return json.load(f)
+
+
+def save_vocab(vocab):
+    VOCAB_PATH.parent.mkdir(parents=True, exist_ok=True)
+    tmp = VOCAB_PATH.with_suffix(".tmp")
+    with tmp.open("w", encoding="utf-8") as f:
+        json.dump(vocab, f, ensure_ascii=False, indent=2)
+    tmp.replace(VOCAB_PATH)
+
+
+def _clean_term(text):
+    text = re.sub(r"\s+", " ", (text or "")).strip()
+    return text.strip(" .,;:!?()[]{}\"'«»„“”")[:120]
+
+
+@app.route("/api/words", methods=["GET"])
+def api_words_list():
+    return jsonify(load_vocab()["words"])
+
+
+@app.route("/api/words", methods=["POST"])
+def api_words_add():
+    data = request.get_json(silent=True) or {}
+    term = _clean_term(data.get("term"))
+    if not term:
+        return jsonify({"error": "Tühi sõna"}), 400
+
+    context = {
+        "set_id": data.get("set_id"),
+        "question_id": data.get("question_id"),
+        "snippet": re.sub(r"\s+", " ", data.get("context") or "").strip()[:400],
+    }
+    vocab = load_vocab()
+    for w in vocab["words"]:
+        if w["term"].lower() == term.lower():
+            if context["question_id"] and not any(
+                c.get("set_id") == context["set_id"] and c.get("question_id") == context["question_id"]
+                for c in w["contexts"]
+            ):
+                w["contexts"].append(context)
+            w["learned"] = False
+            save_vocab(vocab)
+            return jsonify({"word": w, "existed": True})
+
+    word = {
+        "id": uuid.uuid4().hex[:10],
+        "term": term,
+        "note": "",
+        "learned": False,
+        "added_at": datetime.now().isoformat(timespec="seconds"),
+        "contexts": [context] if context["question_id"] or context["snippet"] else [],
+    }
+    vocab["words"].append(word)
+    save_vocab(vocab)
+    return jsonify({"word": word, "existed": False}), 201
+
+
+@app.route("/api/words/<word_id>", methods=["PATCH"])
+def api_words_update(word_id):
+    data = request.get_json(silent=True) or {}
+    vocab = load_vocab()
+    for w in vocab["words"]:
+        if w["id"] == word_id:
+            if "note" in data:
+                w["note"] = str(data["note"])[:2000]
+            if "learned" in data:
+                w["learned"] = bool(data["learned"])
+            save_vocab(vocab)
+            return jsonify(w)
+    return jsonify({"error": "not found"}), 404
+
+
+@app.route("/api/words/<word_id>", methods=["DELETE"])
+def api_words_delete(word_id):
+    vocab = load_vocab()
+    before = len(vocab["words"])
+    vocab["words"] = [w for w in vocab["words"] if w["id"] != word_id]
+    if len(vocab["words"]) == before:
+        return jsonify({"error": "not found"}), 404
+    save_vocab(vocab)
+    return jsonify({"ok": True})
+
+
+@app.route("/words")
+def words_view():
+    vocab = load_vocab()
+    index_data = load_index()
+    set_labels = {sid: meta.get("year", sid) for sid, meta in index_data["sets"].items()}
+    words = sorted(vocab["words"], key=lambda w: (w["learned"], w["term"].lower()))
+    return render_template(
+        "words.html",
+        words=words,
+        set_labels=set_labels,
+        num_open=sum(1 for w in words if not w["learned"]),
+    )
+
+
+@app.context_processor
+def inject_vocab_count():
+    try:
+        n = sum(1 for w in load_vocab()["words"] if not w["learned"])
+    except Exception:
+        n = 0
+    return {"vocab_open_count": n}
 
 
 if __name__ == "__main__":

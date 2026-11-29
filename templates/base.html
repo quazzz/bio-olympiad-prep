@@ -12,6 +12,7 @@
     <nav>
       <a href="{{ url_for('index') }}">Avaleht</a>
       <a href="{{ url_for('quiz_view') }}">Test</a>
+      <a href="{{ url_for('words_view') }}">Minu sõnad <span class="nav-count" id="vocab-count" {% if not vocab_open_count %}hidden{% endif %}>{{ vocab_open_count }}</span></a>
       <a href="{{ url_for('answer_key_admin') }}">Vastuste võti</a>
       <a href="{{ url_for('sets_view') }}">Aastakäigud</a>
       <a href="{{ url_for('import_set') }}">+ Impordi PDF</a>
@@ -40,5 +41,7 @@
       </a>. See on mitteametlik harjutusrakendus.
     </p>
   </footer>
+  <script>window.WORDS_API = "{{ url_for('api_words_list') }}";</script>
+  <script src="{{ url_for('static', filename='words.js') }}" defer></script>
 </body>
 </html>

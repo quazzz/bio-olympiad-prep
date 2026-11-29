@@ -43,9 +43,10 @@
   {% endif %}
 
   <h2>Vastuste ülevaade</h2>
+  <p class="words-hint">💡 Märgista sõna, mida Sa ei tea, ja lisa see <a href="{{ url_for('words_view') }}">Minu sõnadesse</a>.</p>
   <div class="review-list">
     {% for item in review %}
-      <div class="review-card
+      <div data-qid="{{ item.id }}" data-set="{{ set_id }}" class="word-scope review-card
         {% if is_official %}{{ 'review-correct' if item.is_correct else ('review-wrong' if item.chosen else 'review-unanswered') }}{% endif %}">
         <div class="review-head">
           <span class="qnum">Küsimus {{ item.id }}</span>
@@ -61,6 +62,7 @@
           {% endif %}
         </div>
         <p class="question-text">{{ item.question }}</p>
+        {% with figs = item.figures %}{% include "_figures.html" %}{% endwith %}
         <ul class="review-options">
           {% for letter, text in item.options.items() %}
             <li class="

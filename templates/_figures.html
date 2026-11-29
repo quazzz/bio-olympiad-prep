@@ -1,0 +1,10 @@
+{# Pictures extracted from the PDF for one question. Expects `figs` and `set_id`. #}
+{% if figs %}
+  <div class="figures">
+    {% for fig in figs %}
+      <a href="{{ url_for('figure_file', set_id=set_id, filename=fig) }}" target="_blank" rel="noopener" class="figure-link" title="Ava suuremalt">
+        <img src="{{ url_for('figure_file', set_id=set_id, filename=fig) }}" alt="Joonis küsimusele" loading="lazy" class="figure-img">
+      </a>
+    {% endfor %}
+  </div>
+{% endif %}
