@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Administraator — Bioloogiaolümpiaad{% endblock %}
+
+{% block content %}
+<section class="admin-login">
+  <h1>Administraatori sisselogimine</h1>
+  <p>Aastakäikude importimine ja vastuste võtmete muutmine on lubatud ainult administraatorile.</p>
+  {% if error %}<div class="notice">{{ error }}</div>{% endif %}
+  <form method="post" class="import-form">
+    <label>
+      Parool
+      <input type="password" name="password" autocomplete="current-password" required autofocus>
+    </label>
+    <div class="cta-row">
+      <button type="submit" class="btn btn-primary">Logi sisse</button>
+    </div>
+  </form>
+</section>
+{% endblock %}

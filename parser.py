@@ -65,12 +65,13 @@ QUESTION_MARKER_RE = re.compile(
 
 # Matches an answer option starting a line: "A. text", "B. text", ...
 # (A-E normally; one 2018/19 question uses F-J)
+# An option may be empty when the answer choices are pictures ("A." alone).
 OPTION_RE = re.compile(
-    r"^([A-J])\.\s+(.*?)(?=\n[A-J]\.\s|\Z)", re.MULTILINE | re.DOTALL
+    r"^([A-J])\.[ \t]*(.*?)(?=\n[A-J]\.(?:[ \t]|\n|$)|\Z)", re.MULTILINE | re.DOTALL
 )
 
 # Bump when parsing changes so the app re-parses already imported exams
-PARSER_VERSION = 2
+PARSER_VERSION = 4  # 3: two-column papers; 4: better column detection, real 2017-2023 layouts
 
 FIGURE_HINT_WORDS = ("joonis", "pilt", "pildil", "skeem", "graafik", "tabel")
 
@@ -89,10 +90,113 @@ def extract_text_from_pdf(pdf_path: Path) -> str:
     with pdfplumber.open(pdf_path) as pdf:
         for page in pdf.pages:
             mark_sub_superscripts(page)
-            # y_tolerance 5 (default 3) keeps lowered subscripts on their line
-            page_text = page.extract_text(y_tolerance=5) or ""
-            text_parts.append(page_text)
+            text_parts.append(page_text_in_reading_order(page))
     return "\n".join(text_parts)
+
+
+_SCRIPT_CHARS = "₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎ᵢ⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ⁿ"
+
+
+def _text(page_like):
+    # y_tolerance 5 (default 3) keeps lowered subscripts on their line
+    text = page_like.extract_text(y_tolerance=5) or ""
+    # "PP ᵢ" -> "PPᵢ": no space in front of a sub/superscript
+    # (also when it was pushed onto a line of its own)
+    return re.sub(rf"(?<=\S)[ \t]*\n?[ \t]*(?=[{_SCRIPT_CHARS}]+(?:\s|$))", "", text)
+
+
+def find_gutter(page):
+    """
+    Older papers (2017/18 ... 2022/23) are printed in TWO columns. Reading
+    such a page straight across mixes the two columns line by line. Returns
+    the x position of the empty gap between the columns, or None for a
+    normal single-column page.
+
+    The page is cut into horizontal strips. A column gap is an x position
+    that (almost) no word crosses in any strip, while plenty of strips have
+    text on both sides of it. In single-column text most strips have a word
+    running across any x in the middle of the page.
+    """
+    words = page.extract_words()
+    if len(words) < 40:
+        return None
+    strip_h = 12
+    strips = {}
+    for w in words:
+        strips.setdefault(int(w["top"] // strip_h), []).append(w)
+    strips = list(strips.values())
+    width = page.width
+
+    def stats(x):
+        spanning = crossing = 0
+        for ws in strips:
+            cross = any(w["x0"] < x - 0.5 and w["x1"] > x + 0.5 for w in ws)
+            left = any(w["x1"] < x - 4 for w in ws)
+            right = any(w["x0"] > x + 4 for w in ws)
+            if cross:
+                crossing += 1
+            elif left and right:
+                spanning += 1
+        return spanning, crossing
+
+    candidates = []
+    for i in range(int(width * 0.3), int(width * 0.7), 2):
+        x = float(i)
+        spanning, crossing = stats(x)
+        clean = spanning >= 4 and crossing == 0          # short page, perfectly empty gap
+        mostly = spanning >= 8 and crossing <= max(2, 0.1 * (spanning + crossing))
+        if clean or mostly:
+            candidates.append((crossing, -spanning, abs(x - width / 2), x))
+    if not candidates:
+        return None
+    # the gap must be a real empty band, at least ~6 pt wide
+    xs = sorted(c[3] for c in candidates)
+    best = min(candidates)
+    run = [x for x in xs if abs(x - best[3]) <= 6]
+    if len(run) < 3:
+        return None
+    return sum(run) / len(run)
+
+
+def page_text_in_reading_order(page):
+    """Text of one page; two-column pages are read left column first, then
+    the right one. Lines running across the gap (page title, a full-width
+    heading or table) are kept as full-width bands in between."""
+    gutter = find_gutter(page)
+    if gutter is None:
+        return _text(page)
+
+    # Full-width lines: words that cross the gap
+    rows = []
+    for w in page.extract_words(y_tolerance=5):
+        if w["x0"] < gutter - 1 and w["x1"] > gutter + 1:
+            rows.append([w["top"] - 1, w["bottom"] + 1])
+    rows.sort()
+    merged = []
+    for r in rows:
+        if merged and r[0] <= merged[-1][1] + 2:
+            merged[-1][1] = max(merged[-1][1], r[1])
+        else:
+            merged.append(r)
+
+    def region(x0, x1, y0, y1):
+        def keep(obj):
+            if obj.get("object_type") != "char":
+                return True
+            cx = (obj["x0"] + obj["x1"]) / 2
+            cy = (obj["top"] + obj["bottom"]) / 2
+            return x0 <= cx < x1 and y0 <= cy < y1
+        return _text(page.filter(keep))
+
+    parts, y = [], 0.0
+    for top, bottom in merged + [[page.height + 1, page.height + 1]]:
+        if top > y:  # two-column stretch above this full-width line
+            parts.append(region(0, gutter, y, top))
+            parts.append(region(gutter, page.width + 1, y, top))
+        if bottom <= page.height:
+            parts.append(region(0, page.width + 1, top, bottom))
+        y = max(y, bottom)
+    return "\n".join(p for p in parts if p.strip())
 
 
 _SUB = str.maketrans("0123456789+-=()i", "₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎ᵢ")
@@ -238,8 +342,8 @@ def parse_question_block(qnum: int, block: str, section_title: str, section_roma
     block = block.strip()
 
     # Find where the options start (first "A. " at the beginning of a line)
-    first_option_match = re.search(r"^A\.\s+", block, re.MULTILINE) or re.search(
-        r"^F\.\s+", block, re.MULTILINE
+    first_option_match = re.search(r"^A\.(?:[ \t]|$)", block, re.MULTILINE) or re.search(
+        r"^F\.(?:[ \t]|$)", block, re.MULTILINE
     )
     if not first_option_match:
         # No options found -- malformed block, skip gracefully
@@ -253,7 +357,13 @@ def parse_question_block(qnum: int, block: str, section_title: str, section_roma
         letter = opt_match.group(1)
         text = opt_match.group(2).strip()
         # Collapse internal newlines/extra whitespace in option text
-        options[letter] = flatten(text)
+        # picture-only choices ("A." with no text): the picture is shown above
+        options[letter] = flatten(text) or "(vaata joonist)"
+
+    # 2018/19 Q26 prints its options as F-J (a typo in the paper; the answer
+    # sheet uses A-E). Relabel any run not starting at A to A, B, C, ...
+    if options and next(iter(options)) != "A":
+        options = {"ABCDEFGHIJ"[i]: text for i, text in enumerate(options.values())}
 
     # Collapse internal newlines in the stem but keep it readable
     stem_clean = flatten(stem)
@@ -274,6 +384,13 @@ def parse_full_text(full_text: str):
     """Parse the whole document text into a list of question dicts."""
     # Normalize a few characters PDF extraction sometimes mangles
     full_text = full_text.replace("\r\n", "\n").replace("\u00a0", " ")
+
+    # 2017/18 prints "Küsimus 1" ABOVE the first section title; move such a
+    # heading below the section title so the question lands in that section.
+    full_text = re.sub(
+        r"^([ \t]*Küsimus(?:ed)?[ \t]+\d+[^\n]*)\n((?:I{1,3}|IV|V|VI|VII|VIII)[ \t]+[A-ZÕÄÖÜŠŽ][^\n]*)$",
+        r"\2\n\1", full_text, flags=re.MULTILINE,
+    )
 
     sections = split_into_sections(full_text)
     if not sections:

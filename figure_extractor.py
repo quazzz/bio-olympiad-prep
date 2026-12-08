@@ -23,8 +23,8 @@ page if the question continues onto a new page. Anything before the first
 Usage
 -----
     python figure_extractor.py path/to/questions.pdf --set 2025_26
-        -> writes data/sets/2025_26/figures/q<n>_<k>.png and adds a
-           "figures" list to every question in data/sets/2025_26/questions.json
+        -> renders the pictures and stores them in the database
+           (data/content.db), attached to their questions
 
     python figure_extractor.py --set 2025_26
         -> same, but downloads the PDF from the set's source URL first
@@ -92,8 +92,15 @@ def _cluster(boxes):
 # --------------------------------------------------------------------------
 # Finding pictures and question anchors
 # --------------------------------------------------------------------------
-def find_question_anchors(pdf):
-    """[(page_index, top, qnum)] for every 'Küsimus <n>' heading, in order."""
+def _reading_pos(page_index, gutter, x0, top):
+    """Sort key in reading order; on two-column pages the left column comes
+    before the right one."""
+    column = 1 if gutter is not None and x0 >= gutter else 0
+    return (page_index, column, top)
+
+
+def find_question_anchors(pdf, gutters):
+    """[(reading_pos, qnum)] for every 'Küsimus <n>' heading, in order."""
     anchors = []
     for pi, page in enumerate(pdf.pages):
         words = page.extract_words(keep_blank_chars=False, use_text_flow=True)
@@ -103,7 +110,8 @@ def find_question_anchors(pdf):
             nxt = words[i + 1]
             m = QNUM_RE.match(nxt["text"].strip())
             if m and abs(nxt["top"] - w["top"]) < 4:
-                anchors.append((pi, w["top"], int(m.group(1))))
+                anchors.append((_reading_pos(pi, gutters[pi], w["x0"], w["top"]), int(m.group(1))))
+    anchors.sort()
     return anchors
 
 
@@ -151,11 +159,12 @@ def find_graphics(page):
     return result
 
 
-def _owner(anchors, page_index, top):
-    """Question number owning a point on the page, or None."""
+def _owner(anchors, pos):
+    """Question number owning a position (reading order), or None."""
+    page_index, column, top = pos
     owner = None
-    for pi, atop, qnum in anchors:
-        if (pi, atop) <= (page_index, top + 2):
+    for apos, qnum in anchors:
+        if apos <= (page_index, column, top + 2):
             owner = qnum
         else:
             break
@@ -165,60 +174,69 @@ def _owner(anchors, page_index, top):
 # --------------------------------------------------------------------------
 # Main entry point
 # --------------------------------------------------------------------------
-def extract_figures(pdf_path, out_dir, url_prefix=""):
+def render_figures(pdf_path):
     """
-    Render every picture in the PDF to PNG files in `out_dir`.
-    Returns {question_number: ["q8_1.png", ...]}.
+    Render every picture in the PDF to PNG bytes.
+    Returns {question_number: [("q8_1.png", b"<png bytes>"), ...]}.
     """
+    import io
+
     import pdfplumber
 
+    from parser import find_gutter
+
+    figures = {}
+    with pdfplumber.open(str(pdf_path)) as pdf:
+        gutters = [find_gutter(p) for p in pdf.pages]
+        anchors = find_question_anchors(pdf, gutters)
+        if not anchors:
+            return figures
+
+        found = []
+        for pi, page in enumerate(pdf.pages):
+            for b in find_graphics(page):
+                found.append((_reading_pos(pi, gutters[pi], b[0], b[1]), pi, b))
+        found.sort(key=lambda f: f[0])
+        for pos, pi, b in found:
+            page = pdf.pages[pi]
+            qnum = _owner(anchors, pos)
+            if qnum is None:
+                continue  # cover page / before first question
+            box = (
+                max(0, b[0] - PADDING),
+                max(0, b[1] - PADDING),
+                min(page.width, b[2] + PADDING),
+                min(page.height, b[3] + PADDING),
+            )
+            items = figures.setdefault(qnum, [])
+            buf = io.BytesIO()
+            page.crop(box).to_image(resolution=RENDER_DPI).original.save(buf, format="PNG", optimize=True)
+            items.append((f"q{qnum}_{len(items) + 1}.png", buf.getvalue()))
+    return figures
+
+
+def extract_figures(pdf_path, out_dir):
+    """Render the pictures to PNG files in `out_dir` (for inspecting by hand).
+    Returns {question_number: ["q8_1.png", ...]}."""
     out_dir = Path(out_dir)
     if out_dir.exists():
         shutil.rmtree(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-
-    figures = {}
-    with pdfplumber.open(str(pdf_path)) as pdf:
-        anchors = find_question_anchors(pdf)
-        if not anchors:
-            return figures
-
-        for pi, page in enumerate(pdf.pages):
-            for b in find_graphics(page):
-                qnum = _owner(anchors, pi, b[1])
-                if qnum is None:
-                    continue  # cover page / before first question
-                box = (
-                    max(0, b[0] - PADDING),
-                    max(0, b[1] - PADDING),
-                    min(page.width, b[2] + PADDING),
-                    min(page.height, b[3] + PADDING),
-                )
-                names = figures.setdefault(qnum, [])
-                name = f"q{qnum}_{len(names) + 1}.png"
-                page.crop(box).to_image(resolution=RENDER_DPI).save(str(out_dir / name))
-                names.append(name)
-    return figures
-
-
-def attach_figures_to_question_set(question_set, figures):
-    """Store the figure file names on each question dict (in place)."""
-    for q in question_set["questions"]:
-        q["figures"] = figures.get(int(q["id"]), [])
-    return question_set
+    names = {}
+    for qnum, items in render_figures(pdf_path).items():
+        for name, png in items:
+            (out_dir / name).write_bytes(png)
+            names.setdefault(qnum, []).append(name)
+    return names
 
 
 def extract_for_set(set_id, pdf_path):
-    """Extract figures for an existing set and update its questions.json."""
-    sdir = SETS_DIR / set_id
-    qpath = sdir / "questions.json"
-    with qpath.open(encoding="utf-8") as f:
-        question_set = json.load(f)
-    figures = extract_figures(pdf_path, sdir / "figures")
-    attach_figures_to_question_set(question_set, figures)
-    with qpath.open("w", encoding="utf-8") as f:
-        json.dump(question_set, f, ensure_ascii=False, indent=2)
-    return figures
+    """Extract the figures of an existing set into the database."""
+    import storage
+
+    figures = render_figures(pdf_path)
+    storage.save_figures(set_id, figures)
+    return {q: [n for n, _ in items] for q, items in figures.items()}
 
 
 def main():
@@ -230,8 +248,9 @@ def main():
     if args.pdf_path:
         pdf_path = Path(args.pdf_path)
     else:
-        with (SETS_DIR / "index.json").open(encoding="utf-8") as f:
-            meta = json.load(f)["sets"].get(args.set_id)
+        import storage
+
+        meta = storage.load_index()["sets"].get(args.set_id)
         if not meta or not meta.get("questions_source_url"):
             sys.exit("No PDF given and the set has no questions_source_url.")
         from downloader import download_pdf

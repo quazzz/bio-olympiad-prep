@@ -14,9 +14,16 @@
       <a href="{{ url_for('quiz_view') }}">Test</a>
       <a href="{{ url_for('train_view') }}">Teemade kaupa</a>
       <a href="{{ url_for('words_view') }}">Minu sõnad <span class="nav-count" id="vocab-count" {% if not vocab_open_count %}hidden{% endif %}>{{ vocab_open_count }}</span></a>
-      <a href="{{ url_for('answer_key_admin') }}">Vastuste võti</a>
       <a href="{{ url_for('sets_view') }}">Aastakäigud</a>
-      <a href="{{ url_for('import_set') }}">+ Impordi PDF</a>
+      {% if is_admin %}
+        <a href="{{ url_for('answer_key_admin') }}">Vastuste võti</a>
+        <a href="{{ url_for('import_set') }}">+ Impordi PDF</a>
+        {% if session.get('admin') %}
+          <form method="post" action="{{ url_for('admin_logout') }}" class="nav-form">
+            <button type="submit" class="nav-link-btn">Logi välja</button>
+          </form>
+        {% endif %}
+      {% endif %}
     </nav>
   </header>
 

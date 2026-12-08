@@ -367,3 +367,9 @@ mark.vocab-mark {
 .archive-log li { padding: 0.2rem 0; }
 .archive-log li.ok::before { content: "✓ "; color: var(--green); font-weight: 700; }
 .archive-log li.bad::before { content: "✗ "; color: var(--red); font-weight: 700; }
+
+/* ---------- Admin ---------- */
+.nav-form { display: inline; margin: 0; }
+.nav-link-btn { background: none; border: none; color: #e6f3ec; font: inherit; font-size: 0.95rem; cursor: pointer; padding: 0; margin-left: 1.2rem; }
+.nav-link-btn:hover { opacity: 1; text-decoration: underline; }
+.admin-login { max-width: 460px; }

@@ -1,0 +1,23 @@
+# Render.com blueprint: New + > Blueprint > pick this repo.
+# All data (exams + visitors' word lists) lives in Supabase, so restarts and
+# redeploys lose nothing. Fill Supabase first: see README "Supabase".
+services:
+  - type: web
+    name: bioprep
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --workers 2 --threads 4 --timeout 120
+    envVars:
+      - key: DATABASE_URL
+        sync: false            # paste the Supabase *Session pooler* connection string
+      - key: ADMIN_PASSWORD
+        sync: false            # you type it in the Render dashboard
+      - key: SECRET_KEY
+        generateValue: true
+      - key: SESSION_COOKIE_SECURE
+        value: "1"
+      - key: FLASK_DEBUG
+        value: "0"
+      - key: BIOPREP_AUTO_PRELOAD
+        value: "0"             # exams are already in Supabase

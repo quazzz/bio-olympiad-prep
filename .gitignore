@@ -1,0 +1,12 @@
+# Secrets (database password, admin password) - never commit
+.env
+# Per-visitor data and local secrets — never commit
+instance/
+# Downloaded PDFs (re-downloadable)
+data/imports_tmp/
+data/training/
+data/content.db-journal
+__pycache__/
+*.pyc
+.venv/
+venv/

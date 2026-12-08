@@ -32,7 +32,7 @@
     <strong>Harjutusrežiim:</strong> selle vooru ametlikku vastuste võtit ei ole veel avaldatud, seega
     ei näita rakendus praegu, kas Sinu vastused olid õiged. Sinu valikud salvestatakse ja neid saab
     testi lõpus üle vaadata. Niipea kui TÜ Teaduskool ametliku vastuste võtme avaldab, sisesta see
-    <a href="{{ url_for('answer_key_admin') }}">siia lehele</a> ja rakendus hakkab automaatselt punkte
+    {% if is_admin %}<a href="{{ url_for('answer_key_admin') }}">siia lehele</a>{% else %}rakendusse{% endif %} ja rakendus hakkab automaatselt punkte
     arvestama.
   </div>
   {% else %}

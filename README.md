@@ -256,3 +256,73 @@ options F–J.
 - Answer keys are read up to the highest question number (Q50 was dropped).
 
 Exams imported with the old parser are re-parsed automatically on the next start.
+
+## Database
+
+The app runs on one of two databases (see `storage.py`):
+
+- **Supabase (Postgres)** when `DATABASE_URL` is set. Everything is in one
+  place, in the schema `bioprep`: all exams (questions, answer keys,
+  pictures) and every visitor's word list and training rounds. Nothing is
+  lost on restarts or redeploys, and edits made on the admin pages stay.
+- **SQLite** otherwise (local development): `data/content.db` for the exams,
+  `instance/users.db` for visitors' data.
+
+Visitors are anonymous: each browser gets a random id in its cookie
+(clearing cookies starts a fresh word list). The chosen year is per visitor.
+
+## Supabase
+
+1. Create a project on https://supabase.com. In the project, click
+   **Connect** and copy the **Session pooler** connection string (it works
+   from Render, which has no IPv6). Put your database password in it.
+2. On your computer (PowerShell), in the project folder:
+
+       pip install -r requirements.txt
+       $env:DATABASE_URL = "postgresql://postgres.xxxx:PASSWORD@aws-0-eu-central-1.pooler.supabase.com:5432/postgres"
+       python build_db.py
+
+   This downloads all exams from `archive.py`, parses them and stores them
+   straight in Supabase (a few minutes). Every year should show ✓.
+   Alternatively build locally first and copy:
+   `python build_db.py --local` then `python push_db.py`.
+3. The tables live in their own schema `bioprep` (not `public`) and have
+   row-level security switched on, so Supabase's automatic web API can't
+   reach them; only the app's own database connection can.
+
+Free plan notes: Supabase pauses a free project after a week with no
+activity; the data stays, but the site shows errors until you press
+**Restore** in the Supabase dashboard. Free projects have no automatic
+backups.
+
+## Hosting (Render)
+
+1. Fill Supabase (above). Commit and push the code.
+2. On https://render.com: **New → Blueprint**, pick your GitHub repo. It reads
+   `render.yaml` (gunicorn, free plan).
+3. When asked, paste **DATABASE_URL** (the Session pooler string) and type an
+   **ADMIN_PASSWORD**. `SECRET_KEY` is generated for you.
+4. Open the site. Students use it without logging in. You log in at `/admin`
+   to import new years or edit answer keys; those changes go to Supabase.
+
+Other hosts work too: run `gunicorn app:app` (Linux) with the same
+environment variables. The `Procfile` covers Heroku-style hosts.
+
+Environment variables:
+
+| Variable | Meaning |
+|---|---|
+| `DATABASE_URL` | Supabase/Postgres connection string; without it SQLite files are used |
+| `SECRET_KEY` | signs the session cookies (required when hosting) |
+| `ADMIN_PASSWORD` | enables `/admin` login; without it admin pages work only on `127.0.0.1` |
+| `BIOPREP_AUTO_PRELOAD` | `0` = never download exams on the server (default `1` locally) |
+| `BIOPREP_CONTENT_DB`, `BIOPREP_USER_DB` | other locations for the SQLite files |
+| `SESSION_COOKIE_SECURE` | `1` when served over https |
+| `FLASK_DEBUG`, `HOST`, `PORT` | for `python app.py` |
+
+## Older papers (two columns)
+
+The papers 2017/18 – 2022/23 are printed in two columns. The parser finds the
+gap between the columns on each page and reads the left column first, then
+the right one (parser version 3). Exams parsed with an older version are
+re-parsed automatically by `build_db.py` and on the next local start.

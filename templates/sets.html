@@ -4,8 +4,8 @@
 {% block content %}
 <section class="sets">
   <h1>Aastakäigud</h1>
-  <p>Vali, millise aasta piirkonnavooru küsimustikku soovid harjutada. Uue aastakäigu saab lisada
-     <a href="{{ url_for('import_set') }}">siit ühe PDF-lingi abil</a>.</p>
+  <p>Vali, millise aasta piirkonnavooru küsimustikku soovid harjutada.
+     {% if is_admin %}Uue aastakäigu saab lisada <a href="{{ url_for('import_set') }}">siit ühe PDF-lingi abil</a>.{% endif %}</p>
 
   <div class="set-list">
     {% for s in sets_info %}
@@ -35,7 +35,7 @@
           {% endif %}
         </div>
         <div class="set-card-action">
-          {% if s.meta.questions_source_url %}
+          {% if is_admin and s.meta.questions_source_url %}
             <form method="post" action="{{ url_for('reextract_figures', set_id=s.id) }}">
               <button type="submit" class="btn btn-small" title="Laadi PDF uuesti ja eralda kõik pildid">↻ Joonised</button>
             </form>
@@ -52,6 +52,7 @@
     {% endfor %}
   </div>
 
+  {% if is_admin %}
   <div class="cta-row">
     <a class="btn btn-primary" href="{{ url_for('import_set') }}">+ Impordi uus aastakäik</a>
   </div>
@@ -78,5 +79,6 @@
       </form>
     {% endif %}
   </div>
+  {% endif %}
 </section>
 {% endblock %}

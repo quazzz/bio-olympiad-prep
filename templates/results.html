@@ -22,7 +22,7 @@
     <div class="notice">
       Ametlikku vastuste võtit ei ole hetkel sisestatud, seega ei saa rakendus kinnitada, millised
       vastused olid õiged. Sinu valikud on allpool alles hoitud üle vaatamiseks. Sisesta võti
-      <a href="{{ url_for('answer_key_admin') }}">siin</a>, kui see avaldatakse, ja tee test uuesti
+      {% if is_admin %}<a href="{{ url_for('answer_key_admin') }}">siin</a>{% else %}(teeb administraator){% endif %}, kui see avaldatakse, ja tee test uuesti
       punktide saamiseks.
     </div>
   {% else %}

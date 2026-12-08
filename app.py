@@ -25,81 +25,148 @@ New in this version
   imported exams, shuffled, and graded with each exam's own answer key.
 - "Minu sõnad" (/words): select any word or phrase in a question and add it
   to your personal list of unknown terms; review, annotate and tick them off
-  later. Stored in data/vocabulary.json.
+  later. Every visitor has their own list.
 
-Run:
-    pip install -r requirements.txt --break-system-packages
-    python app.py
-Then open http://127.0.0.1:5000
+Storage: SQLite (see storage.py). data/content.db holds all exams and ships
+with the app, so a hosted copy starts with every exam instantly.
+instance/users.db holds the visitors' word lists and training rounds.
+
+Run locally:
+    pip install -r requirements.txt
+    python app.py            -> http://127.0.0.1:5000
+Host it: see README ("Hosting").
 """
 
-import json
+import hmac
+import os
 import random
 import re
+import secrets
 import threading
 import time
 import uuid
-from datetime import datetime
+from datetime import datetime, timedelta
+from functools import wraps
 from pathlib import Path
 
 from flask import (
-    Flask, render_template, request, redirect, url_for, session, flash,
-    jsonify, send_from_directory, abort,
+    Flask, Response, render_template, request, redirect, url_for, session, flash,
+    jsonify, abort,
 )
 
 import parser as question_parser
 import answer_key_parser
 import figure_extractor
+import storage
 import topics
 from archive import ARCHIVE_EXAMS, ARCHIVE_PAGE
 from downloader import download_pdf, DownloadError, _safe_filename
 
 BASE_DIR = Path(__file__).resolve().parent
 DATA_DIR = BASE_DIR / "data"
-SETS_DIR = DATA_DIR / "sets"
-INDEX_PATH = SETS_DIR / "index.json"
-IMPORTS_TMP_DIR = DATA_DIR / "imports_tmp"
-VOCAB_PATH = DATA_DIR / "vocabulary.json"
+INSTANCE_DIR = BASE_DIR / "instance"
+IMPORTS_TMP_DIR = Path(os.environ.get("BIOPREP_TMP_DIR", DATA_DIR / "imports_tmp"))
 
 app = Flask(__name__)
-app.secret_key = "dev-secret-key-change-me"  # fine for local/personal use
 
 
-# --------------------------------------------------------------------------
-# Set index / storage helpers
-# --------------------------------------------------------------------------
-def load_index():
-    with INDEX_PATH.open(encoding="utf-8") as f:
-        return json.load(f)
-
-
-def save_index(index_data):
-    tmp = INDEX_PATH.with_suffix(".tmp")
-    with tmp.open("w", encoding="utf-8") as f:
-        json.dump(index_data, f, ensure_ascii=False, indent=2)
-    tmp.replace(INDEX_PATH)
-
-
-def set_dir(set_id):
-    return SETS_DIR / set_id
-
-
-def load_quiz(set_id):
-    with (set_dir(set_id) / "questions.json").open(encoding="utf-8") as f:
-        return json.load(f)
-
-
-def load_answer_key(set_id):
-    path = set_dir(set_id) / "answer_key.json"
+def _secret_key():
+    """SECRET_KEY from the environment (set it when hosting!), otherwise a
+    random key generated once and kept in instance/secret_key."""
+    if os.environ.get("SECRET_KEY"):
+        return os.environ["SECRET_KEY"]
+    path = INSTANCE_DIR / "secret_key"
     if not path.exists():
-        return {"official": False, "source": None, "answers": {}}
-    with path.open(encoding="utf-8") as f:
-        return json.load(f)
+        INSTANCE_DIR.mkdir(parents=True, exist_ok=True)
+        path.write_text(secrets.token_hex(32))
+    return path.read_text().strip()
 
 
-def save_answer_key(set_id, key_data):
-    with (set_dir(set_id) / "answer_key.json").open("w", encoding="utf-8") as f:
-        json.dump(key_data, f, ensure_ascii=False, indent=2)
+app.secret_key = _secret_key()
+app.config.update(
+    PERMANENT_SESSION_LIFETIME=timedelta(days=365),
+    SESSION_COOKIE_SAMESITE="Lax",
+    SESSION_COOKIE_SECURE=os.environ.get("SESSION_COOKIE_SECURE", "0") == "1",
+)
+
+# Exam data access (SQLite, see storage.py)
+load_index = storage.load_index
+save_index = storage.save_index
+load_quiz = storage.load_quiz
+load_answer_key = storage.load_answer_key
+save_answer_key = storage.save_answer_key
+
+
+# --------------------------------------------------------------------------
+# Visitors and admin
+# --------------------------------------------------------------------------
+def current_user_id():
+    """Anonymous per-browser id (kept in the signed session cookie for a year)."""
+    uid = session.get("uid")
+    if not uid:
+        uid = session["uid"] = uuid.uuid4().hex
+        session.permanent = True
+    return uid
+
+
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "")
+
+
+def _is_local_request():
+    return (request.remote_addr in ("127.0.0.1", "::1")
+            and not request.headers.get("X-Forwarded-For"))
+
+
+def is_admin():
+    """
+    Admin pages (import, answer keys, re-extracting pictures, archive reload)
+    change the shared exam data, so on a hosted site only the admin may use
+    them. With ADMIN_PASSWORD set, log in at /admin. Without it, admin pages
+    work only on the computer running the app (http://127.0.0.1:5000).
+    """
+    if session.get("admin"):
+        return True
+    return not ADMIN_PASSWORD and _is_local_request()
+
+
+def admin_required(view):
+    @wraps(view)
+    def wrapped(*args, **kwargs):
+        if not is_admin():
+            if ADMIN_PASSWORD:
+                return redirect(url_for("admin_login", next=request.path))
+            abort(403)
+        return view(*args, **kwargs)
+    return wrapped
+
+
+@app.route("/admin", methods=["GET", "POST"])
+def admin_login():
+    if not ADMIN_PASSWORD:
+        if _is_local_request():
+            return redirect(url_for("sets_view"))
+        abort(403)
+    error = None
+    if request.method == "POST":
+        if hmac.compare_digest(request.form.get("password", ""), ADMIN_PASSWORD):
+            session["admin"] = True
+            session.permanent = True
+            nxt = request.args.get("next", "")
+            return redirect(nxt if nxt.startswith("/") and not nxt.startswith("//") else url_for("sets_view"))
+        error = "Vale parool."
+        time.sleep(1)
+    return render_template("admin_login.html", error=error)
+
+
+@app.route("/admin/logout", methods=["POST"])
+def admin_logout():
+    session.pop("admin", None)
+    return redirect(url_for("index"))
+
+
+@app.context_processor
+def inject_admin():
+    return {"is_admin": is_admin()}
 
 
 def slugify_set_id(label):
@@ -108,16 +175,12 @@ def slugify_set_id(label):
 
 
 def get_active_set_id():
+    """The year this visitor practises (their own choice, default = newest)."""
     index_data = load_index()
     active = session.get("active_set") or index_data.get("active")
     if active not in index_data["sets"]:
         active = next(iter(index_data["sets"]), None)
     return active
-
-
-def save_quiz(set_id, quiz):
-    with (set_dir(set_id) / "questions.json").open("w", encoding="utf-8") as f:
-        json.dump(quiz, f, ensure_ascii=False, indent=2)
 
 
 def get_source_pdf(set_id):
@@ -146,6 +209,8 @@ def ensure_figures(set_id, quiz):
     """
     if not quiz["questions"] or "figures" in quiz["questions"][0]:
         return quiz
+    if os.environ.get("BIOPREP_AUTO_PRELOAD", "1") == "0":
+        return quiz  # hosted: pictures come from build_db.py, never download here
     try:
         n = extract_set_figures(set_id)
         flash(f"Leidsin PDF-ist {n} joonist ja lisasin need küsimustele.")
@@ -340,14 +405,13 @@ def select_set(set_id):
     if set_id not in index_data["sets"]:
         flash("Unknown question set.")
         return redirect(url_for("sets_view"))
-    session["active_set"] = set_id
-    index_data["active"] = set_id
-    save_index(index_data)
-    flash(f"Active set switched to {index_data['sets'][set_id]['label']}.")
+    session["active_set"] = set_id  # only for this visitor
+    flash(f"Valitud: {index_data['sets'][set_id]['label']}.")
     return redirect(url_for("index"))
 
 
 @app.route("/sets/<set_id>/figures", methods=["POST"])
+@admin_required
 def reextract_figures(set_id):
     if set_id not in load_index()["sets"]:
         abort(404)
@@ -361,9 +425,12 @@ def reextract_figures(set_id):
 
 @app.route("/figures/<set_id>/<path:filename>")
 def figure_file(set_id, filename):
-    if set_id not in load_index()["sets"]:
+    png = storage.get_figure(set_id, filename)
+    if png is None:
         abort(404)
-    return send_from_directory(set_dir(set_id) / "figures", filename)
+    resp = Response(png, mimetype="image/png")
+    resp.headers["Cache-Control"] = "public, max-age=86400"
+    return resp
 
 
 # --------------------------------------------------------------------------
@@ -419,28 +486,17 @@ def import_exam(year_label, questions_url, answer_key_url=None, set_id=None, mak
         source_url=questions_url,
         title=f"Eesti koolinoorte bioloogiaolümpiaad — Piirkonnavoor ({year_label}, gümnaasium)",
     )
-    set_dir(set_id).mkdir(parents=True, exist_ok=True)
     try:
-        figures = figure_extractor.extract_figures(local_pdf, set_dir(set_id) / "figures")
+        figure_images = figure_extractor.render_figures(local_pdf)
     except Exception as exc:
-        figures = {}
+        figure_images = None
         notes.append(f"joonised jäid eraldamata: {exc}")
-    figure_extractor.attach_figures_to_question_set(question_set, figures)
-    save_quiz(set_id, question_set)
-    if not (set_dir(set_id) / "answer_key.json").exists():
-        save_answer_key(set_id, {"official": False, "source": None, "answers": {}})
-
     with DATA_LOCK:
-        index_data = load_index()
-        index_data["sets"][set_id] = {
-            "label": f"{year_label} — Piirkonnavoor, gümnaasium",
-            "year": year_label,
-            "questions_source_url": questions_url,
-            "answer_key_source_url": None,
-        }
-        if make_active:
-            index_data["active"] = set_id
-        save_index(index_data)
+        storage.save_quiz(set_id, question_set, year=year_label,
+                          label=f"{year_label} — Piirkonnavoor, gümnaasium",
+                          figure_images=figure_images)
+        storage.upsert_set(set_id, year_label, f"{year_label} — Piirkonnavoor, gümnaasium",
+                           questions_url, None)
 
     if answer_key_url:
         try:
@@ -453,6 +509,7 @@ def import_exam(year_label, questions_url, answer_key_url=None, set_id=None, mak
 
 
 @app.route("/import", methods=["GET", "POST"])
+@admin_required
 def import_set():
     if request.method == "POST":
         year_label = request.form.get("year_label", "").strip()
@@ -591,7 +648,7 @@ def _auto_preload():
     # Once per app start: fetch whatever is missing from the archive
     if not PRELOAD["started"]:
         PRELOAD["started"] = True
-        if archive_missing():
+        if os.environ.get("BIOPREP_AUTO_PRELOAD", "1") != "0" and archive_missing():
             start_preload()
 
 
@@ -601,6 +658,7 @@ def preload_status():
 
 
 @app.route("/archive/preload", methods=["POST"])
+@admin_required
 def archive_preload():
     if start_preload():
         flash("Laen arhiivist puuduvaid töid… see võtab mõne minuti.")
@@ -611,6 +669,7 @@ def archive_preload():
 # Routes: answer key management for the active set
 # --------------------------------------------------------------------------
 @app.route("/answer-key", methods=["GET", "POST"])
+@admin_required
 def answer_key_admin():
     """
     Manual answer-key editor for the currently active set, plus a shortcut
@@ -783,37 +842,19 @@ def train_view():
     )
 
 
-TRAINING_DIR = DATA_DIR / "training"
-
-
-def _training_path(tid):
-    return TRAINING_DIR / f"{tid}.json" if tid and re.fullmatch(r"[0-9a-f]{32}", tid) else None
-
-
 def get_training():
-    """The current training round. Kept in data/training/<id>.json because a
-    long round (hundreds of questions) does not fit in the session cookie."""
-    path = _training_path(session.get("train_id"))
-    if not path or not path.exists():
+    """The visitor's current training round (stored in the user DB, because a
+    long round of hundreds of questions doesn't fit in the session cookie)."""
+    tid = session.get("train_id")
+    if not tid:
         return None
-    with path.open(encoding="utf-8") as f:
-        return json.load(f)
+    return storage.load_training(tid, current_user_id())
 
 
 def save_training(train):
-    TRAINING_DIR.mkdir(parents=True, exist_ok=True)
     tid = train.setdefault("id", uuid.uuid4().hex)
-    with _training_path(tid).open("w", encoding="utf-8") as f:
-        json.dump(train, f, ensure_ascii=False)
+    storage.save_training(tid, current_user_id(), train, time.time())
     session["train_id"] = tid
-    # tidy up rounds older than 30 days
-    cutoff = time.time() - 30 * 86400
-    for old in TRAINING_DIR.glob("*.json"):
-        try:
-            if old.stat().st_mtime < cutoff:
-                old.unlink()
-        except OSError:
-            pass
 
 
 def _start_training(items, choice):
@@ -985,21 +1026,6 @@ def train_retry():
 # --------------------------------------------------------------------------
 # "Minu sõnad" — personal list of words/terms the student doesn't know yet
 # --------------------------------------------------------------------------
-def load_vocab():
-    if not VOCAB_PATH.exists():
-        return {"words": []}
-    with VOCAB_PATH.open(encoding="utf-8") as f:
-        return json.load(f)
-
-
-def save_vocab(vocab):
-    VOCAB_PATH.parent.mkdir(parents=True, exist_ok=True)
-    tmp = VOCAB_PATH.with_suffix(".tmp")
-    with tmp.open("w", encoding="utf-8") as f:
-        json.dump(vocab, f, ensure_ascii=False, indent=2)
-    tmp.replace(VOCAB_PATH)
-
-
 def _clean_term(text):
     text = re.sub(r"\s+", " ", (text or "")).strip()
     return text.strip(" .,;:!?()[]{}\"'«»„“”")[:120]
@@ -1007,7 +1033,7 @@ def _clean_term(text):
 
 @app.route("/api/words", methods=["GET"])
 def api_words_list():
-    return jsonify(load_vocab()["words"])
+    return jsonify(storage.list_words(current_user_id()))
 
 
 @app.route("/api/words", methods=["POST"])
@@ -1016,24 +1042,26 @@ def api_words_add():
     term = _clean_term(data.get("term"))
     if not term:
         return jsonify({"error": "Tühi sõna"}), 400
+    uid = current_user_id()
 
     context = {
         "set_id": data.get("set_id"),
         "question_id": data.get("question_id"),
         "snippet": re.sub(r"\s+", " ", data.get("context") or "").strip()[:400],
     }
-    vocab = load_vocab()
-    for w in vocab["words"]:
-        if w["term"].lower() == term.lower():
-            if context["question_id"] and not any(
-                c.get("set_id") == context["set_id"] and c.get("question_id") == context["question_id"]
-                for c in w["contexts"]
-            ):
-                w["contexts"].append(context)
-            w["learned"] = False
-            save_vocab(vocab)
-            return jsonify({"word": w, "existed": True})
+    w = storage.find_word(uid, term)
+    if w:
+        if context["question_id"] and not any(
+            c.get("set_id") == context["set_id"] and c.get("question_id") == context["question_id"]
+            for c in w["contexts"]
+        ):
+            w["contexts"].append(context)
+        w["learned"] = False
+        storage.save_word(uid, w)
+        return jsonify({"word": w, "existed": True})
 
+    if len(storage.list_words(uid)) >= 2000:
+        return jsonify({"error": "Sõnalist on täis (2000 sõna)"}), 400
     word = {
         "id": uuid.uuid4().hex[:10],
         "term": term,
@@ -1042,43 +1070,38 @@ def api_words_add():
         "added_at": datetime.now().isoformat(timespec="seconds"),
         "contexts": [context] if context["question_id"] or context["snippet"] else [],
     }
-    vocab["words"].append(word)
-    save_vocab(vocab)
+    storage.save_word(uid, word)
     return jsonify({"word": word, "existed": False}), 201
 
 
 @app.route("/api/words/<word_id>", methods=["PATCH"])
 def api_words_update(word_id):
     data = request.get_json(silent=True) or {}
-    vocab = load_vocab()
-    for w in vocab["words"]:
-        if w["id"] == word_id:
-            if "note" in data:
-                w["note"] = str(data["note"])[:2000]
-            if "learned" in data:
-                w["learned"] = bool(data["learned"])
-            save_vocab(vocab)
-            return jsonify(w)
-    return jsonify({"error": "not found"}), 404
+    uid = current_user_id()
+    w = storage.get_word(uid, word_id)
+    if not w:
+        return jsonify({"error": "not found"}), 404
+    if "note" in data:
+        w["note"] = str(data["note"])[:2000]
+    if "learned" in data:
+        w["learned"] = bool(data["learned"])
+    storage.save_word(uid, w)
+    return jsonify(w)
 
 
 @app.route("/api/words/<word_id>", methods=["DELETE"])
 def api_words_delete(word_id):
-    vocab = load_vocab()
-    before = len(vocab["words"])
-    vocab["words"] = [w for w in vocab["words"] if w["id"] != word_id]
-    if len(vocab["words"]) == before:
+    if not storage.delete_word(current_user_id(), word_id):
         return jsonify({"error": "not found"}), 404
-    save_vocab(vocab)
     return jsonify({"ok": True})
 
 
 @app.route("/words")
 def words_view():
-    vocab = load_vocab()
     index_data = load_index()
-    set_labels = {sid: meta.get("year", sid) for sid, meta in index_data["sets"].items()}
-    words = sorted(vocab["words"], key=lambda w: (w["learned"], w["term"].lower()))
+    set_labels = {sid: set_label(sid, meta) for sid, meta in index_data["sets"].items()}
+    words = sorted(storage.list_words(current_user_id()),
+                   key=lambda w: (w["learned"], w["term"].lower()))
     return render_template(
         "words.html",
         words=words,
@@ -1095,11 +1118,17 @@ def inject_preload():
 @app.context_processor
 def inject_vocab_count():
     try:
-        n = sum(1 for w in load_vocab()["words"] if not w["learned"])
+        n = storage.count_open_words(current_user_id())
     except Exception:
         n = 0
     return {"vocab_open_count": n}
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    # Local development server. When hosting, run it with gunicorn instead
+    # (see README): gunicorn app:app
+    app.run(
+        host=os.environ.get("HOST", "127.0.0.1"),
+        port=int(os.environ.get("PORT", 5000)),
+        debug=os.environ.get("FLASK_DEBUG", "1") == "1",
+    )
