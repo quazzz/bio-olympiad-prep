@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}Treening — Bioloogiaolümpiaad{% endblock %}
+
+{% block content %}
+<div class="train-head">
+  <h1>Treening: {{ topic_names|join(', ') }}</h1>
+  <p class="subtitle">
+    {{ questions|length }} küsimust segatud järjekorras ·
+    <a href="{{ url_for('train_view') }}">muuda valikut</a>
+  </p>
+</div>
+<p class="words-hint">💡 Märgista sõna, mida Sa ei tea, ja vajuta <strong>„Lisa Minu sõnadesse"</strong>.</p>
+
+<div class="quiz-layout">
+  <aside class="quiz-nav">
+    <div class="timer-box">
+      <span class="timer-label">Aega kulunud</span>
+      <span class="timer-value" id="timer">00:00</span>
+    </div>
+    <div class="progress-box">
+      <span id="progress-label">0 / {{ questions|length }} vastatud</span>
+      <div class="progress-bar"><div class="progress-bar-fill" id="progress-fill"></div></div>
+      {% if instant %}<span class="live-score" id="live-score"></span>{% endif %}
+    </div>
+    <div class="nav-grid">
+      {% for q in questions %}
+        <a href="#t{{ loop.index0 }}" class="nav-dot" id="nav-dot-{{ loop.index0 }}" data-i="{{ loop.index0 }}">{{ loop.index }}</a>
+      {% endfor %}
+    </div>
+  </aside>
+
+  <form method="post" action="{{ url_for('train_submit') }}" id="quiz-form">
+    <div class="quiz-questions">
+      {% for q in questions %}
+        {% set i = loop.index0 %}
+        <div class="question-card word-scope" id="t{{ i }}" data-qid="{{ q.id }}" data-set="{{ q.set_id }}"
+             {% if instant and q.correct %}data-correct="{{ q.correct }}"{% endif %}>
+          <div class="question-head">
+            <span class="qnum">{{ loop.index }}.</span>
+            <span class="q-origin">{{ set_labels.get(q.set_id, q.set_id) }} · küsimus {{ q.id }} · {{ q.topic_name }}</span>
+            {% if q.has_figure_reference and not q.figures %}
+              <span class="badge badge-figure" title="Küsimus viitab joonisele, mida ei õnnestunud PDF-ist eraldada.">⚠ joonis puudub — vaata PDF-i</span>
+            {% endif %}
+          </div>
+          {% if q.linked_prev %}
+            <p class="linked-note">↑ See küsimus jätkab eelmist küsimust.</p>
+          {% endif %}
+          <p class="question-text">{{ q.question }}</p>
+          {% with figs = q.figures, set_id = q.set_id %}{% include "_figures.html" %}{% endwith %}
+          <div class="options">
+            {% for letter, text in q.options.items() %}
+              <label class="option" data-letter="{{ letter }}">
+                <input type="radio" name="a_{{ i }}" value="{{ letter }}" class="q-radio" data-i="{{ i }}">
+                <span class="option-letter">{{ letter }}</span>
+                <span class="option-text">{{ text }}</span>
+              </label>
+            {% endfor %}
+          </div>
+          {% if instant %}<p class="instant-feedback" hidden></p>{% endif %}
+        </div>
+      {% endfor %}
+    </div>
+
+    <div class="submit-bar">
+      <p>Kui oled valmis, esita treening — näed tulemust teemade kaupa ja saad valesti vastatud küsimusi uuesti harjutada.</p>
+      <button type="submit" class="btn btn-primary">Esita treening</button>
+    </div>
+  </form>
+</div>
+
+<script>
+(function () {
+  const total = {{ questions|length }};
+  const instant = {{ 'true' if instant else 'false' }};
+  const fill = document.getElementById('progress-fill');
+  const label = document.getElementById('progress-label');
+  let right = 0, graded = 0;
+
+  function update() {
+    const answered = new Set([...document.querySelectorAll('.q-radio:checked')].map(r => r.dataset.i));
+    label.textContent = answered.size + ' / ' + total + ' vastatud';
+    fill.style.width = (answered.size / total * 100) + '%';
+    document.querySelectorAll('.nav-dot').forEach(d => d.classList.toggle('answered', answered.has(d.dataset.i)));
+  }
+
+  document.querySelectorAll('.q-radio').forEach(r => r.addEventListener('change', () => {
+    update();
+    if (!instant) return;
+    const card = r.closest('.question-card');
+    const fb = card.querySelector('.instant-feedback');
+    const correct = card.dataset.correct;
+    if (!correct) {
+      fb.hidden = false;
+      fb.className = 'instant-feedback';
+      fb.textContent = 'Selle küsimuse vastuste võtit pole sisestatud.';
+      return;
+    }
+    // lock the question after the first answer
+    card.querySelectorAll('.q-radio').forEach(x => { if (x !== r) x.disabled = true; });
+    card.querySelectorAll('.option').forEach(o => {
+      if (o.dataset.letter === correct) o.classList.add('option-correct');
+      else if (o.dataset.letter === r.value) o.classList.add('option-wrong');
+    });
+    const ok = r.value === correct;
+    graded++; if (ok) right++;
+    fb.hidden = false;
+    fb.className = 'instant-feedback ' + (ok ? 'fb-ok' : 'fb-bad');
+    fb.textContent = ok ? '✓ Õige!' : '✗ Vale — õige vastus on ' + correct + '.';
+    const dot = document.getElementById('nav-dot-' + r.dataset.i);
+    dot.classList.add(ok ? 'dot-ok' : 'dot-bad');
+    const ls = document.getElementById('live-score');
+    if (ls) ls.textContent = right + ' / ' + graded + ' õigesti';
+  }));
+  update();
+
+  const start = Date.now();
+  const timer = document.getElementById('timer');
+  setInterval(() => {
+    const s = Math.floor((Date.now() - start) / 1000);
+    timer.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+  }, 1000);
+
+  // disabled radios aren't submitted -> re-enable them right before submitting
+  document.getElementById('quiz-form').addEventListener('submit', () => {
+    document.querySelectorAll('.q-radio:disabled').forEach(x => (x.disabled = false));
+  });
+})();
+</script>
+{% endblock %}

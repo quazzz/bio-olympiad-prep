@@ -296,3 +296,53 @@ mark.vocab-mark {
 .word-contexts ul { margin: 0.4rem 0 0; padding-left: 1.1rem; }
 .word-contexts li { margin-bottom: 0.35rem; }
 .word-meta { margin: 0; font-size: 0.75rem; color: #889; }
+
+/* ---------- "Teemade kaupa" training ---------- */
+.train-form h2 { font-size: 1.05rem; margin: 1.6rem 0 0.6rem; }
+.topic-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.7rem; }
+.topic-card { position: relative; cursor: pointer; display: block; }
+.topic-card input { position: absolute; opacity: 0; pointer-events: none; }
+.topic-body {
+  display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto auto; column-gap: 0.7rem;
+  background: white; border: 2px solid var(--border); border-radius: 12px; padding: 0.8rem 1rem; height: 100%;
+  transition: border-color 0.15s, background 0.15s;
+}
+.topic-card:hover .topic-body { border-color: var(--green); }
+.topic-card input:checked + .topic-body { border-color: var(--green); background: var(--green-light); }
+.topic-card input:focus-visible + .topic-body { outline: 3px solid var(--green); outline-offset: 2px; }
+.topic-num {
+  grid-row: 1 / span 3; width: 2rem; height: 2rem; border-radius: 50%; display: grid; place-items: center;
+  background: var(--green-light); color: var(--green-dark); font-weight: 700; font-size: 0.9rem;
+}
+.topic-card input:checked + .topic-body .topic-num { background: var(--green); color: white; }
+.topic-name { font-weight: 600; color: var(--green-dark); }
+.topic-count { font-size: 0.85rem; color: #556; }
+.topic-aliases { font-size: 0.75rem; color: #889; font-style: italic; }
+.train-tools { font-size: 0.85rem; margin: 0.5rem 0 0; }
+.btn-link-text { border: none; background: none; color: var(--green); cursor: pointer; padding: 0; font: inherit; text-decoration: underline; }
+
+.set-chips, .count-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.chip {
+  display: inline-flex; align-items: center; gap: 0.35rem; border: 1px solid var(--border); background: white;
+  border-radius: 999px; padding: 0.4rem 0.85rem; font-size: 0.9rem; cursor: pointer;
+}
+.chip-btn:hover { border-color: var(--green); color: var(--green-dark); }
+.count-row input[type="number"] {
+  width: 6.5rem; padding: 0.5rem 0.6rem; border: 1px solid var(--border); border-radius: 8px; font-size: 1rem;
+}
+.available { font-size: 0.9rem; color: #556; margin: 0.6rem 0 0; }
+.check-row { display: flex; gap: 0.5rem; align-items: flex-start; font-size: 0.92rem; margin: 0.4rem 0; cursor: pointer; }
+
+.train-head h1 { margin-bottom: 0.2rem; }
+.train-head .subtitle a { color: var(--green); }
+.q-origin { font-size: 0.78rem; color: #778; background: #f1f3f2; padding: 0.1rem 0.5rem; border-radius: 999px; }
+.linked-note { font-size: 0.82rem; color: var(--amber); margin: 0.2rem 0 0.4rem; }
+.live-score { display: block; margin-top: 0.4rem; font-size: 0.85rem; font-weight: 600; color: var(--green-dark); }
+.option-correct { border-color: var(--green) !important; background: #e3f5ea !important; }
+.option-wrong { border-color: var(--red) !important; background: #fdecec !important; }
+.instant-feedback { margin: 0.6rem 0 0; font-weight: 600; font-size: 0.92rem; color: #556; }
+.fb-ok { color: var(--green); }
+.fb-bad { color: var(--red); }
+.nav-dot.dot-ok { background: var(--green); color: white; border-color: var(--green); }
+.nav-dot.dot-bad { background: var(--red); color: white; border-color: var(--red); }
+.cta-row form { display: inline; }

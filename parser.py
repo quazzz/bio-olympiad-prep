@@ -100,7 +100,7 @@ def split_into_sections(full_text: str):
     return sections
 
 
-def parse_question_block(qnum: int, block: str, section_title: str):
+def parse_question_block(qnum: int, block: str, section_title: str, section_roman: str = None):
     """Parse a single question's text block into a structured dict."""
     block = block.strip()
 
@@ -129,6 +129,7 @@ def parse_question_block(qnum: int, block: str, section_title: str):
     return {
         "id": qnum,
         "section": section_title,
+        "section_roman": section_roman,  # I, II, ... -> topic (see topics.py)
         "question": stem_clean,
         "options": options,          # {"A": "...", "B": "...", ...}
         "has_figure_reference": has_figure,
@@ -157,7 +158,7 @@ def parse_full_text(full_text: str):
                 else len(section_text)
             )
             block = section_text[start:end]
-            parsed = parse_question_block(qnum, block, title)
+            parsed = parse_question_block(qnum, block, title, roman)
             if parsed:
                 questions.append(parsed)
 

@@ -202,3 +202,26 @@ have learned it, search, or delete. Saved words that you haven't learned yet are
 highlighted in the questions (inflected forms too), and hovering shows your note.
 
 Words are stored in `data/vocabulary.json` (one list per app installation).
+
+## "Teemade kaupa" — train one topic across all years
+
+Button **📚 Harjuta teemade kaupa** on the start page (or **Teemade kaupa** in the
+menu) opens a page where you pick one or more topics, which years to use, and
+how many questions (10 / 25 / 50 / 100 / all). The questions on those topics are
+pooled from **every imported exam**, shuffled, and graded with each exam's own
+answer key. Afterwards you see the score per topic and can retry only the
+questions you got wrong.
+
+Options:
+- **Õppimisrežiim** shows right away whether each answer was correct.
+- **Ainult võtmega küsimused** leaves out questions from exams whose answer key
+  hasn't been entered yet, so that everything gets graded.
+
+How topics are recognised (`topics.py`): the papers always use the same section
+order, so the Roman numeral decides the topic. I = Rakubioloogia ja biokeemia,
+II = Evolutsioon ja biosüstemaatika, III = Taimede anatoomia ja füsioloogia,
+IV = Loomade anatoomia ja füsioloogia, V = Geneetika, VI = Ökoloogia ja etoloogia.
+The section name is used as a cross-check. If a name clearly belongs to another
+topic, the name wins and the page shows a warning. Other spellings of a topic
+name seen in the PDFs are listed under the topic. A question that says
+"eelmise/eelneva küsimuse ..." always stays right after the question it refers to.

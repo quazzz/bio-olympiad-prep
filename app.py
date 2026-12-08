@@ -18,6 +18,9 @@ New in this version
 - Figures/pictures from the PDF are extracted (figure_extractor.py) and shown
   with their question. Older sets get their figures extracted automatically
   the first time the quiz is opened (or via the button on /sets).
+- "Teemade kaupa" (/train): pick topics (Rakubioloogia ja biokeemia, Taimede
+  ...) and a number of questions; questions on those topics are pooled from ALL
+  imported exams, shuffled, and graded with each exam's own answer key.
 - "Minu sõnad" (/words): select any word or phrase in a question and add it
   to your personal list of unknown terms; review, annotate and tick them off
   later. Stored in data/vocabulary.json.
@@ -29,6 +32,7 @@ Then open http://127.0.0.1:5000
 """
 
 import json
+import random
 import re
 import time
 import uuid
@@ -43,6 +47,7 @@ from flask import (
 import parser as question_parser
 import answer_key_parser
 import figure_extractor
+import topics
 from downloader import download_pdf, DownloadError, _safe_filename
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -532,6 +537,253 @@ def answer_key_admin():
         key_data=key_data,
         active_meta=index_data["sets"][active_id],
     )
+
+
+# --------------------------------------------------------------------------
+# "Teemade kaupa" — train one topic with questions pooled from all exams
+# --------------------------------------------------------------------------
+def set_label(set_id, meta):
+    """Short human label for an exam, e.g. "2024/25"."""
+    year = str(meta.get("year") or set_id)
+    if "/" in year:
+        return year
+    m = re.search(r"(20\d\d)_(\d\d)", meta.get("questions_source_url") or "")
+    return f"{m.group(1)}/{m.group(2)}" if m else year
+
+
+def build_question_pool():
+    """
+    Every question of every imported exam, tagged with its topic.
+    Returns (groups, topic_info, warnings, set_labels) where `groups` is a list
+    of question groups that must stay together (see topics.group_linked).
+    """
+    index_data = load_index()
+    groups, warnings, set_labels = [], [], {}
+    for set_id, meta in index_data["sets"].items():
+        try:
+            quiz = load_quiz(set_id)
+        except (OSError, ValueError):
+            continue
+        set_labels[set_id] = set_label(set_id, meta)
+        key = load_answer_key(set_id)
+        answers = key.get("answers", {}) if key.get("official") else {}
+        qs = quiz["questions"]
+        warnings += [f"{set_labels[set_id]}: {w}" for w in topics.tag_questions(qs)]
+        for q in qs:
+            q["set_id"] = set_id
+            q["has_key"] = str(q["id"]) in answers
+        groups += topics.group_linked(qs)
+
+    topic_info = {}
+    for g in groups:
+        first = g[0]
+        info = topic_info.setdefault(first["topic"], {
+            "key": first["topic"], "name": first["topic_name"], "total": 0,
+            "with_key": 0, "per_set": {}, "section_names": set(),
+        })
+        for q in g:
+            info["total"] += 1
+            info["with_key"] += 1 if q["has_key"] else 0
+            info["per_set"][q["set_id"]] = info["per_set"].get(q["set_id"], 0) + 1
+            info["section_names"].add(q.get("section", ""))
+    ordered = sorted(
+        topic_info.values(), key=lambda t: (topics.TOPIC_ORDER.get(t["key"], 99), t["name"])
+    )
+    return groups, ordered, warnings, set_labels
+
+
+def load_training_questions(items):
+    """[(set_id, qid), ...] -> list of question dicts (with set_id, topic, figures)."""
+    cache = {}
+    out = []
+    for set_id, qid in items:
+        if set_id not in cache:
+            try:
+                quiz = load_quiz(set_id)
+            except OSError:
+                cache[set_id] = {}
+                continue
+            topics.tag_questions(quiz["questions"])
+            cache[set_id] = {int(q["id"]): q for q in quiz["questions"]}
+        q = cache[set_id].get(int(qid))
+        if q:
+            out.append(dict(q, set_id=set_id))
+    # Mark questions that continue the previous one ("eelmise küsimuse ...")
+    for i, q in enumerate(out):
+        prev = out[i - 1] if i else None
+        q["linked_prev"] = bool(
+            prev and prev["set_id"] == q["set_id"]
+            and int(prev["id"]) == int(q["id"]) - 1 and topics.refers_to_previous(q)
+        )
+    return out
+
+
+@app.route("/train")
+def train_view():
+    groups, topic_list, warnings, set_labels = build_question_pool()
+    return render_template(
+        "train.html",
+        topic_list=topic_list,
+        warnings=warnings,
+        set_labels=set_labels,
+        total=sum(len(g) for g in groups),
+        last=session.get("train_last_choice", {}),
+    )
+
+
+def _start_training(items, choice):
+    session["train"] = {"items": items, "started_at": time.time(), **choice}
+    session.pop("train_result", None)
+    return redirect(url_for("train_quiz"))
+
+
+@app.route("/train/start", methods=["POST"])
+def train_start():
+    chosen_topics = request.form.getlist("topics")
+    chosen_sets = request.form.getlist("sets")
+    keyed_only = bool(request.form.get("keyed_only"))
+    instant = bool(request.form.get("instant"))
+    try:
+        count = max(1, int(request.form.get("count") or 0))
+    except ValueError:
+        count = 50
+
+    if not chosen_topics:
+        flash("Vali vähemalt üks teema.")
+        return redirect(url_for("train_view"))
+
+    groups, _, _, _ = build_question_pool()
+    pool = [
+        g for g in groups
+        if g[0]["topic"] in chosen_topics
+        and (not chosen_sets or g[0]["set_id"] in chosen_sets)
+        and (not keyed_only or all(q["has_key"] for q in g))
+    ]
+    if not pool:
+        flash("Valitud teemadel ja aastakäikudel pole ühtegi küsimust.")
+        return redirect(url_for("train_view"))
+
+    random.shuffle(pool)
+    items = []
+    for g in pool:
+        if len(items) >= count:
+            break
+        items += [[q["set_id"], int(q["id"])] for q in g]
+
+    available = sum(len(g) for g in pool)
+    if count > available:
+        flash(f"Valitud teemadel on kokku {available} küsimust — kasutan kõiki (segatud järjekorras).")
+
+    # Pictures: make sure every exam used here has had its figures extracted
+    for set_id in {sid for sid, _ in items}:
+        ensure_figures(set_id, load_quiz(set_id))
+
+    choice = {"topics": chosen_topics, "sets": chosen_sets, "count": count,
+              "keyed_only": keyed_only, "instant": instant}
+    session["train_last_choice"] = choice
+    return _start_training(items, choice)
+
+
+@app.route("/train/quiz")
+def train_quiz():
+    train = session.get("train")
+    if not train:
+        return redirect(url_for("train_view"))
+    questions = load_training_questions(train["items"])
+    answer_keys = {sid: load_answer_key(sid) for sid in {q["set_id"] for q in questions}}
+    for q in questions:
+        key = answer_keys[q["set_id"]]
+        q["correct"] = key.get("answers", {}).get(str(q["id"])) if key.get("official") else None
+    _, _, _, set_labels = build_question_pool()
+    topic_names = sorted({q["topic_name"] for q in questions},
+                         key=lambda n: [t[1] for t in topics.TOPICS].index(n) if n in topics.TOPIC_NAMES.values() else 99)
+    return render_template(
+        "train_quiz.html",
+        questions=questions,
+        set_labels=set_labels,
+        topic_names=topic_names,
+        instant=train.get("instant", False),
+    )
+
+
+@app.route("/train/submit", methods=["POST"])
+def train_submit():
+    train = session.get("train")
+    if not train:
+        return redirect(url_for("train_view"))
+    responses = [request.form.get(f"a_{i}") for i in range(len(train["items"]))]
+    started = train.get("started_at")
+    session["train_result"] = {
+        "responses": responses,
+        "elapsed": int(time.time() - started) if started else None,
+    }
+    return redirect(url_for("train_results"))
+
+
+def _grade_training():
+    train = session.get("train")
+    result = session.get("train_result")
+    if not train or not result:
+        return None
+    questions = load_training_questions(train["items"])
+    keys = {sid: load_answer_key(sid) for sid in {q["set_id"] for q in questions}}
+    review, stats = [], {}
+    for i, q in enumerate(questions):
+        key = keys[q["set_id"]]
+        correct = key.get("answers", {}).get(str(q["id"])) if key.get("official") else None
+        chosen = result["responses"][i] if i < len(result["responses"]) else None
+        st = stats.setdefault(q["topic_name"], {"total": 0, "graded": 0, "correct": 0, "answered": 0})
+        st["total"] += 1
+        st["answered"] += 1 if chosen else 0
+        if correct:
+            st["graded"] += 1
+            st["correct"] += 1 if chosen == correct else 0
+        review.append(dict(q, chosen=chosen, correct_letter=correct,
+                           is_correct=bool(correct and chosen == correct)))
+    return review, stats, result
+
+
+@app.route("/train/results")
+def train_results():
+    graded = _grade_training()
+    if not graded:
+        flash("Treeningut pole veel esitatud.")
+        return redirect(url_for("train_view"))
+    review, stats, result = graded
+    _, _, _, set_labels = build_question_pool()
+    elapsed = result.get("elapsed")
+    graded_total = sum(s["graded"] for s in stats.values())
+    return render_template(
+        "train_results.html",
+        review=review,
+        stats=stats,
+        set_labels=set_labels,
+        total=len(review),
+        answered=sum(s["answered"] for s in stats.values()),
+        graded_total=graded_total,
+        correct=sum(s["correct"] for s in stats.values()),
+        num_wrong=sum(1 for r in review if r["correct_letter"] and not r["is_correct"]),
+        elapsed_str=f"{elapsed // 60} min {elapsed % 60} s" if elapsed is not None else None,
+    )
+
+
+@app.route("/train/retry", methods=["POST"])
+def train_retry():
+    """New round with only the questions answered wrong / left blank."""
+    graded = _grade_training()
+    if not graded:
+        return redirect(url_for("train_view"))
+    review, _, _ = graded
+    items = [[r["set_id"], int(r["id"])] for r in review
+             if r["correct_letter"] and not r["is_correct"]]
+    if not items:
+        flash("Valesti vastatud küsimusi pole — tubli!")
+        return redirect(url_for("train_results"))
+    random.shuffle(items)
+    choice = dict(session.get("train", {}))
+    choice.pop("items", None)
+    choice.pop("started_at", None)
+    return _start_training(items, choice)
 
 
 # --------------------------------------------------------------------------

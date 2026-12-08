@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}Teemade kaupa — Bioloogiaolümpiaad{% endblock %}
+
+{% block content %}
+<section class="train-page">
+  <h1>Harjuta teemade kaupa</h1>
+  <p class="subtitle">
+    Vali teema(d) ja küsimuste arv. Küsimused võetakse <strong>kõigist imporditud
+    olümpiaaditöödest</strong> ({{ set_labels|length }} tööd, kokku {{ total }} küsimust)
+    ja segatakse juhuslikku järjekorda.
+  </p>
+
+  {% if warnings %}
+    <div class="notice">
+      <strong>Kontrolli teemade jaotust:</strong>
+      <ul>{% for w in warnings %}<li>{{ w }}</li>{% endfor %}</ul>
+    </div>
+  {% endif %}
+
+  <form method="post" action="{{ url_for('train_start') }}" class="train-form" id="train-form">
+    <h2>1. Teemad</h2>
+    <div class="topic-grid">
+      {% for t in topic_list %}
+        <label class="topic-card">
+          <input type="checkbox" name="topics" value="{{ t.key }}" data-total="{{ t.total }}"
+                 data-keyed="{{ t.with_key }}" data-per-set='{{ t.per_set|tojson }}'
+                 {% if t.key in last.get('topics', []) %}checked{% endif %}>
+          <span class="topic-body">
+            <span class="topic-num">{{ loop.index }}</span>
+            <span class="topic-name">{{ t.name }}</span>
+            <span class="topic-count">{{ t.total }} küsimust</span>
+            {% set other_names = t.section_names|reject('equalto', t.name)|list %}
+            {% if other_names %}
+              <span class="topic-aliases">PDF-is ka: {{ other_names|join(', ') }}</span>
+            {% endif %}
+          </span>
+        </label>
+      {% endfor %}
+    </div>
+    <p class="train-tools">
+      <button type="button" class="btn-link-text" data-select="all">Vali kõik</button> ·
+      <button type="button" class="btn-link-text" data-select="none">Tühjenda</button>
+    </p>
+
+    {% if set_labels|length > 1 %}
+      <h2>2. Millistest aastakäikudest?</h2>
+      <div class="set-chips">
+        {% for sid, label in set_labels.items() %}
+          <label class="chip">
+            <input type="checkbox" name="sets" value="{{ sid }}"
+                   {% if not last.get('sets') or sid in last.get('sets', []) %}checked{% endif %}>
+            {{ label }}
+          </label>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <h2>{{ 3 if set_labels|length > 1 else 2 }}. Mitu küsimust?</h2>
+    <div class="count-row">
+      <input type="number" name="count" id="count" min="1" max="1000"
+             value="{{ last.get('count', 100) }}" aria-label="Küsimuste arv">
+      {% for n in [10, 25, 50, 100] %}
+        <button type="button" class="chip chip-btn" data-count="{{ n }}">{{ n }}</button>
+      {% endfor %}
+      <button type="button" class="chip chip-btn" data-count="all">Kõik</button>
+    </div>
+    <p class="available" id="available">Vali vähemalt üks teema.</p>
+
+    <h2>{{ 4 if set_labels|length > 1 else 3 }}. Seaded</h2>
+    <label class="check-row">
+      <input type="checkbox" name="instant" value="1" {% if last.get('instant') %}checked{% endif %}>
+      Näita õiget vastust kohe pärast vastamist (õppimisrežiim)
+    </label>
+    <label class="check-row">
+      <input type="checkbox" name="keyed_only" value="1" id="keyed_only" {% if last.get('keyed_only') %}checked{% endif %}>
+      Ainult küsimused, millel on vastuste võti olemas (et kõik saaks hinnatud)
+    </label>
+
+    <div class="cta-row">
+      <button type="submit" class="btn btn-primary">Alusta treeningut →</button>
+    </div>
+  </form>
+</section>
+
+<script>
+(function () {
+  const form = document.getElementById('train-form');
+  const topicBoxes = [...form.querySelectorAll('input[name="topics"]')];
+  const setBoxes = [...form.querySelectorAll('input[name="sets"]')];
+  const keyedOnly = document.getElementById('keyed_only');
+  const count = document.getElementById('count');
+  const avail = document.getElementById('available');
+
+  function available() {
+    const sets = setBoxes.length ? setBoxes.filter(b => b.checked).map(b => b.value) : null;
+    let n = 0, keyed = 0;
+    topicBoxes.filter(b => b.checked).forEach(b => {
+      const perSet = JSON.parse(b.dataset.perSet);
+      const total = parseInt(b.dataset.total, 10);
+      const inSets = sets ? Object.entries(perSet).filter(([s]) => sets.includes(s)).reduce((a, [, c]) => a + c, 0) : total;
+      n += inSets;
+      keyed += Math.round(parseInt(b.dataset.keyed, 10) * (total ? inSets / total : 0));
+    });
+    return { n, keyed };
+  }
+
+  function update() {
+    const { n, keyed } = available();
+    const pool = keyedOnly.checked ? keyed : n;
+    if (!topicBoxes.some(b => b.checked)) {
+      avail.textContent = 'Vali vähemalt üks teema.';
+      return;
+    }
+    const want = parseInt(count.value, 10) || 0;
+    avail.textContent = `Valitud teemadel on ${pool} küsimust` +
+      (keyedOnly.checked ? '' : ` (neist ~${keyed} vastuste võtmega)`) +
+      (want > pool ? ` — saad kõik ${pool}, segatud järjekorras.` : '.');
+  }
+
+  form.addEventListener('change', update);
+  count.addEventListener('input', update);
+  form.querySelectorAll('[data-count]').forEach(b => b.addEventListener('click', () => {
+    count.value = b.dataset.count === 'all' ? Math.max(1, available().n) : b.dataset.count;
+    update();
+  }));
+  form.querySelectorAll('[data-select]').forEach(b => b.addEventListener('click', () => {
+    topicBoxes.forEach(x => (x.checked = b.dataset.select === 'all'));
+    update();
+  }));
+  update();
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% block title %}Treeningu tulemused — Bioloogiaolümpiaad{% endblock %}
+
+{% block content %}
+<section class="results">
+  <h1>Treeningu tulemused</h1>
+
+  <div class="score-summary">
+    {% if graded_total %}
+      <div class="score-big">{{ correct }} / {{ graded_total }}</div>
+      <p>õiget vastust ({{ (correct / graded_total * 100) | round(1) }}%)
+        {% if graded_total < total %} · {{ total - graded_total }} küsimusel pole vastuste võtit{% endif %}</p>
+    {% else %}
+      <div class="score-big">{{ answered }} / {{ total }}</div>
+      <p>küsimust vastatud — nende tööde vastuste võtit pole sisestatud</p>
+    {% endif %}
+    {% if elapsed_str %}<p class="elapsed">Kulunud aeg: {{ elapsed_str }}</p>{% endif %}
+  </div>
+
+  <h2>Tulemus teemade kaupa</h2>
+  <table class="section-table">
+    <thead><tr><th>Teema</th><th>Õigeid</th><th>Hinnatud</th><th>Vastatud</th><th>Kokku</th></tr></thead>
+    <tbody>
+      {% for name, st in stats.items() %}
+        <tr>
+          <td>{{ name }}</td>
+          <td>{{ st.correct }}{% if st.graded %} ({{ (st.correct / st.graded * 100) | round | int }}%){% endif %}</td>
+          <td>{{ st.graded }}</td>
+          <td>{{ st.answered }}</td>
+          <td>{{ st.total }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="cta-row">
+    {% if num_wrong %}
+      <form method="post" action="{{ url_for('train_retry') }}">
+        <button type="submit" class="btn btn-primary">Harjuta {{ num_wrong }} valesti vastatud küsimust uuesti</button>
+      </form>
+    {% endif %}
+    <a class="btn" href="{{ url_for('train_view') }}">Uus treening</a>
+  </div>
+
+  <h2>Vastuste ülevaade</h2>
+  <p class="words-hint">💡 Märgista sõna, mida Sa ei tea, ja lisa see <a href="{{ url_for('words_view') }}">Minu sõnadesse</a>.</p>
+  <div class="review-list">
+    {% for item in review %}
+      <div data-qid="{{ item.id }}" data-set="{{ item.set_id }}" class="word-scope review-card
+        {% if item.correct_letter %}{{ 'review-correct' if item.is_correct else ('review-wrong' if item.chosen else 'review-unanswered') }}{% endif %}">
+        <div class="review-head">
+          <span class="qnum">{{ loop.index }}.</span>
+          <span class="review-section">{{ set_labels.get(item.set_id, item.set_id) }} · küsimus {{ item.id }} · {{ item.topic_name }}</span>
+          {% if item.correct_letter %}
+            {% if item.is_correct %}<span class="badge badge-correct">Õige</span>
+            {% elif item.chosen %}<span class="badge badge-wrong">Vale</span>
+            {% else %}<span class="badge badge-unanswered">Vastamata</span>{% endif %}
+          {% else %}
+            <span class="badge badge-unanswered">Võti puudub</span>
+          {% endif %}
+        </div>
+        {% if item.linked_prev %}<p class="linked-note">↑ See küsimus jätkab eelmist küsimust.</p>{% endif %}
+        <p class="question-text">{{ item.question }}</p>
+        {% with figs = item.figures, set_id = item.set_id %}{% include "_figures.html" %}{% endwith %}
+        <ul class="review-options">
+          {% for letter, text in item.options.items() %}
+            <li class="
+              {% if letter == item.correct_letter %}opt-correct{% endif %}
+              {% if letter == item.chosen and not item.is_correct and item.correct_letter %}opt-chosen-wrong{% endif %}
+              {% if letter == item.chosen and item.is_correct %}opt-chosen-correct{% endif %}">
+              <strong>{{ letter }}.</strong> {{ text }}
+              {% if letter == item.chosen %}<em>(sinu valik)</em>{% endif %}
+              {% if letter == item.correct_letter %}<em>(õige vastus)</em>{% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
