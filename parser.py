@@ -55,13 +55,22 @@ SECTION_RE = re.compile(
     r"^(I{1,3}|IV|V|VI|VII|VIII)\s+([A-ZÕÄÖÜŠŽ][^\n]*)$", re.MULTILINE
 )
 
-# Matches "Küsimus <n>" markers
-QUESTION_MARKER_RE = re.compile(r"Küsimus\s+(\d+)\s*\n")
+# Matches "Küsimus <n>" markers. Variants seen in the papers:
+# "Küsimus 25." (trailing period), "Küsimused 11-12" (a shared intro/figure
+# for several questions) and "Küsimused 23".
+QUESTION_MARKER_RE = re.compile(
+    r"^\s*Küsimus(?:ed)?\s+(\d+)(?:\s*[-–]\s*(\d+))?\s*[.:]?\s*\n",
+    re.MULTILINE,
+)
 
 # Matches an answer option starting a line: "A. text", "B. text", ...
+# (A-E normally; one 2018/19 question uses F-J)
 OPTION_RE = re.compile(
-    r"^([A-E])\.\s+(.*?)(?=\n[A-E]\.\s|\Z)", re.MULTILINE | re.DOTALL
+    r"^([A-J])\.\s+(.*?)(?=\n[A-J]\.\s|\Z)", re.MULTILINE | re.DOTALL
 )
+
+# Bump when parsing changes so the app re-parses already imported exams
+PARSER_VERSION = 2
 
 FIGURE_HINT_WORDS = ("joonis", "pilt", "pildil", "skeem", "graafik", "tabel")
 
@@ -79,9 +88,50 @@ def extract_text_from_pdf(pdf_path: Path) -> str:
     text_parts = []
     with pdfplumber.open(pdf_path) as pdf:
         for page in pdf.pages:
-            page_text = page.extract_text() or ""
+            mark_sub_superscripts(page)
+            # y_tolerance 5 (default 3) keeps lowered subscripts on their line
+            page_text = page.extract_text(y_tolerance=5) or ""
             text_parts.append(page_text)
     return "\n".join(text_parts)
+
+
+_SUB = str.maketrans("0123456789+-=()i", "₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎ᵢ")
+_SUP = str.maketrans("0123456789+-−=()n", "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁻⁼⁽⁾ⁿ")
+
+
+def mark_sub_superscripts(page):
+    """
+    Chemical formulas are typeset with small, shifted characters (CO2, Pi,
+    Ca2+). Turn them into real Unicode sub/superscripts (CO₂, Pᵢ, Ca²⁺) so
+    they read correctly once the text is flattened. Works in place on the
+    page's cached character list, which extract_text() then uses.
+    """
+    chars = page.chars
+    if not chars:
+        return
+    sizes = sorted(round(c["size"], 1) for c in chars)
+    body = sizes[len(sizes) // 2]  # median = body text size
+    base = None      # last normal-size character
+    run_end = None   # right edge of the current run of small characters
+    for c in chars:  # content-stream order = writing order
+        if c["size"] >= body * 0.85:
+            base, run_end = c, None
+            continue
+        edge = run_end if run_end is not None else (base["x1"] if base else None)
+        if base is None or edge is None or not (-0.5 <= c["x0"] - edge < 2.5):
+            base, run_end = None, None   # small text on its own, not a formula
+            continue
+        run_end = c["x1"]
+        if c["bottom"] < base["bottom"] - 1.5:
+            c["text"] = c["text"].translate(_SUP)     # raised: Ca²⁺, NADP⁺
+        else:
+            c["text"] = c["text"].translate(_SUB)     # same or lower baseline: CO₂, Pᵢ
+
+
+ROMAN_ORDER = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"]
+# Words that identify the usual olympiad section titles (see topics.py)
+SECTION_KEYWORDS = ("rakk", "raku", "biokeem", "evolutsio", "süstemaat", "taim",
+                    "loom", "inimese", "geneetika", "pärilik", "ökoloog", "etoloog")
 
 
 def split_into_sections(full_text: str):
@@ -89,15 +139,98 @@ def split_into_sections(full_text: str):
     Returns a list of (section_roman, section_title, section_text) tuples,
     where section_text is everything up to (but not including) the next
     section heading.
+
+    A line like "II Kõrgem ..." inside a question (a stem listing I, II, III)
+    must not start a new section, so a heading only counts when its numeral is
+    the NEXT one in order (I, then II, ...) and its title looks like a
+    section title.
     """
-    matches = list(SECTION_RE.finditer(full_text))
-    sections = []
-    for i, m in enumerate(matches):
+    accepted = []
+    for m in SECTION_RE.finditer(full_text):
         roman, title = m.group(1), m.group(2).strip()
+        expected = ROMAN_ORDER[len(accepted)] if len(accepted) < len(ROMAN_ORDER) else None
+        if roman != expected:
+            continue
+        low = title.lower()
+        known = any(k in low for k in SECTION_KEYWORDS)
+        extra = len(accepted) >= 6 and len(title) < 60 and not re.search(r"\d", title)
+        if known or extra:
+            accepted.append(m)
+
+    sections = []
+    for i, m in enumerate(accepted):
         start = m.end()
-        end = matches[i + 1].start() if i + 1 < len(matches) else len(full_text)
-        sections.append((roman, title, full_text[start:end]))
+        end = accepted[i + 1].start() if i + 1 < len(accepted) else len(full_text)
+        sections.append((m.group(1), m.group(2).strip(), full_text[start:end]))
     return sections
+
+
+_OPTION_LINE_RE = re.compile(r"^([A-J])\.\s+", re.MULTILINE)
+
+
+def split_headless_questions(block: str):
+    """
+    Some papers have a question whose "Küsimus N" heading is missing or
+    printed elsewhere (2017/18: Q14 follows Q13's options directly). Such a
+    block contains TWO runs of options (A. B. C. ... then A. B. C. ...).
+    Returns the block split into one piece per question.
+    """
+    lines = block.split("\n")
+    letters = [( i, m.group(1)) for i, l in enumerate(lines) if (m := _OPTION_LINE_RE.match(l))]
+    # indexes of option lines that restart at "A" after a run of >= 3 options
+    restarts = []
+    run = 0
+    for i, letter in letters:
+        if letter == "A" and run >= 3:
+            restarts.append(i)
+            run = 1
+        elif letter == "A":
+            run = 1
+        else:
+            run += 1
+    if not restarts:
+        return [block]
+
+    pieces, prev_cut = [], 0
+    for a_line in restarts:
+        # Last option line of the previous run
+        last_opt = max(i for i, _ in letters if i < a_line)
+        # The previous option may wrap onto lowercase continuation lines; the
+        # next question's stem starts at the first line that begins with an
+        # uppercase letter or a numbered statement ("1." / "1)").
+        cut = a_line
+        for j in range(last_opt + 1, a_line):
+            if re.match(r"^\s*([A-ZÕÄÖÜŠŽ]|\d+[.)]\s)", lines[j]):
+                cut = j
+                break
+        pieces.append("\n".join(lines[prev_cut:cut]))
+        prev_cut = cut
+    pieces.append("\n".join(lines[prev_cut:]))
+    return pieces
+
+
+_SUSPENDED_HYPHEN_NEXT = {"ja", "või", "ning", "ega", "kui", "and", "or"}
+
+
+def flatten(text: str) -> str:
+    """
+    Join a multi-line text into one line. A word broken across lines with a
+    hyphen ("kromo-" / "somaalne") is joined back together, but a real
+    hyphen is kept: "3-" / "pöördtranskriptsioon" -> "3-pöördtranskriptsioon",
+    "taime-" / "ja loomarakk" -> "taime- ja loomarakk".
+    """
+    def join(m):
+        before, after = m.group(1), m.group(2)
+        next_word = re.match(r"\w+", after)
+        if next_word and next_word.group(0).lower() in _SUSPENDED_HYPHEN_NEXT:
+            return before + "- " + after
+        word_after = re.match(r"[^\W\d_]+", after)
+        if (before.isalpha() and before[:1].islower() and word_after
+                and word_after.group(0).islower() and len(word_after.group(0)) > 1):
+            return before + after          # hyphenation break
+        return before + "-" + after        # e.g. "3-pöörd..."
+    text = re.sub(r"(\w+)-[ \t]*\n\s*(\S+)", join, text)
+    return re.sub(r"\s*\n\s*", " ", text).strip()
 
 
 def parse_question_block(qnum: int, block: str, section_title: str, section_roman: str = None):
@@ -105,7 +238,9 @@ def parse_question_block(qnum: int, block: str, section_title: str, section_roma
     block = block.strip()
 
     # Find where the options start (first "A. " at the beginning of a line)
-    first_option_match = re.search(r"^A\.\s+", block, re.MULTILINE)
+    first_option_match = re.search(r"^A\.\s+", block, re.MULTILINE) or re.search(
+        r"^F\.\s+", block, re.MULTILINE
+    )
     if not first_option_match:
         # No options found -- malformed block, skip gracefully
         return None
@@ -118,11 +253,10 @@ def parse_question_block(qnum: int, block: str, section_title: str, section_roma
         letter = opt_match.group(1)
         text = opt_match.group(2).strip()
         # Collapse internal newlines/extra whitespace in option text
-        text = re.sub(r"\s*\n\s*", " ", text).strip()
-        options[letter] = text
+        options[letter] = flatten(text)
 
     # Collapse internal newlines in the stem but keep it readable
-    stem_clean = re.sub(r"\s*\n\s*", " ", stem).strip()
+    stem_clean = flatten(stem)
 
     has_figure = any(word in stem_clean.lower() for word in FIGURE_HINT_WORDS)
 
@@ -146,6 +280,9 @@ def parse_full_text(full_text: str):
         sys.exit("Could not find any section headings (I, II, III, ...) in the text.")
 
     questions = []
+    taken = set()
+    # Intro text of a "Küsimused 11-12" block and the last question it covers
+    carry, carry_until = "", 0
     for roman, title, section_text in sections:
         # Split this section's text on "Küsimus N" markers
         marker_iter = list(QUESTION_MARKER_RE.finditer(section_text))
@@ -158,8 +295,24 @@ def parse_full_text(full_text: str):
                 else len(section_text)
             )
             block = section_text[start:end]
-            parsed = parse_question_block(qnum, block, title, roman)
-            if parsed:
+            plural = marker.group(0).strip().lower().startswith("küsimused")
+
+            pieces = split_headless_questions(block)
+            for k, piece in enumerate(pieces):
+                num = qnum + k  # a headless question takes the next number
+                parsed = parse_question_block(num, piece, title, roman)
+                if not parsed:
+                    if plural and piece.strip():
+                        # Shared intro without options ("Küsimused 11-12")
+                        carry = flatten(piece)
+                        carry_until = int(marker.group(2) or qnum + 1)
+                    # a lone heading printed out of place is simply ignored
+                    continue
+                if carry and num <= carry_until:
+                    parsed["question"] = carry + " " + parsed["question"]
+                if num in taken:
+                    continue  # duplicate number (layout glitch) -- keep first
+                taken.add(num)
                 questions.append(parsed)
 
     questions.sort(key=lambda q: q["id"])
@@ -223,6 +376,7 @@ def build_question_set(questions, source_url=None, title=None, time_limit_minute
         or "Eesti koolinoorte bioloogiaolümpiaad — Piirkonnavoor (gümnaasium)",
         "source_url": source_url,
         "time_limit_minutes": time_limit_minutes,
+        "parser_version": PARSER_VERSION,
         "questions": questions,
     }
 

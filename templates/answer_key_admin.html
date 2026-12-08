@@ -54,7 +54,7 @@
           <td>
             <select name="key_{{ q.id }}">
               <option value="">—</option>
-              {% for letter in ['A', 'B', 'C', 'D', 'E'] %}
+              {% for letter in q.letters %}
                 <option value="{{ letter }}" {% if key_data.answers.get(q.id|string) == letter %}selected{% endif %}>{{ letter }}</option>
               {% endfor %}
             </select>

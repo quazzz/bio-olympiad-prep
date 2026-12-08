@@ -1,11 +1,13 @@
 {
-  "title": "Eesti koolinoorte bioloogiaolümpiaad — Piirkonnavoor (24, gümnaasium)",
+  "title": "Eesti koolinoorte bioloogiaolümpiaad — Piirkonnavoor (2024/25, gümnaasium)",
   "source_url": "https://teaduskool.ut.ee/sites/default/files/2025-12/TK_EBO_G%C3%9CMN_PV_k%C3%BCsimused_2024_25.pdf",
   "time_limit_minutes": 120,
+  "parser_version": 2,
   "questions": [
     {
       "id": 1,
       "section": "Rakubioloogia ja biokeemia",
+      "section_roman": "I",
       "question": "Nina-neelupõletik ehk äge nasofarüngiit on tavaliselt 7-10 päeva kestev ülemiste hingamisteede viirushaigus, mille tüüpiliste sümptomite hulka kuuluvad nohu, köha, kurguvalu ja tihtilugu palavik. Ehkki haigus on väga sage, on võimalik rakendada ainult haigussümptomeid leevendavaid ravimeid ja ravivõtteid, kuid puudub spetsiifiline antiviraalne ravim, mis takistaks haiguspõhjustaja paljunemist ja seega lühendaks haiguse kestust. Millistel põhjustel puudub käesolevalt spetsiifiline antiviraalne ravi nina-neelupõletiku viirusliku tekitaja vastu? Vali kõige täpsem vastusevariant. 1) Haigust tekitavad üle 200 eri tüüpi viiruse ja pole võimalik toota ühte ravimit, mis pärsiks kõigi nende viiruste elutsüklit. 2) Haigust põhjustavad viirused muteeruvad väga kiiresti ja neil tekiks kiiresti resistentsus ravimi vastu. 3) Nasofarüngiiti põhjustavad viirused püsivad inimeses elu lõpuni. Primaarinfektsiooni järgselt jäävad viirused püsima sensoorsetesse ja motoorsetesse ganglionitesse – s.o latentne periood. See võimaldab viirustel varjuda immuunsüsteemi ja võimalike ravimite eest. Aktiivses perioodis liiguvad virionid aksonite vahendusel ülemistesse hingamisteedesse, kus põhjustavad infektsiooni ägenemise – nina-neelupõletiku. 4) Antiviraalse ravimi väljaarendamine ei oleks ravimifirmadele majanduslikult otstarbekas, kuna ägedat nasofarüngiiti tekitavale viirustele toimivad juba välja arendatud antibiootikumid. 5) Nasofarüngiiti põhjustavatel viirusel pole ensüüme ega struktuurseid valke kapsiidis, mille vastu oleks võimalik disainida antiviraalne ravim.",
       "options": {
         "A": "1, 2",
@@ -20,6 +22,7 @@
     {
       "id": 2,
       "section": "Rakubioloogia ja biokeemia",
+      "section_roman": "I",
       "question": "Millise molekuli struktuur on pildil?",
       "options": {
         "A": "Süsivesik",
@@ -28,7 +31,7 @@
         "D": "Nukleiinhape",
         "E": "Kolesterool"
       },
-      "has_figure_reference": false,
+      "has_figure_reference": true,
       "figures": [
         "q2_1.png"
       ]
@@ -36,6 +39,7 @@
     {
       "id": 3,
       "section": "Rakubioloogia ja biokeemia",
+      "section_roman": "I",
       "question": "Vähi teket põhjustavad mitmed geneetilised ja epigeneetilised faktorid. Milline järgnevatest ei soodusta tumorigeneesi?",
       "options": {
         "A": "Telomeraasi geeni duplikatsioon",
@@ -50,6 +54,7 @@
     {
       "id": 4,
       "section": "Rakubioloogia ja biokeemia",
+      "section_roman": "I",
       "question": "Milline tsütoskeleti element esineb viburites ja ripsmetes?",
       "options": {
         "A": "Aktiini mikrofilamendid",
@@ -64,6 +69,7 @@
     {
       "id": 5,
       "section": "Rakubioloogia ja biokeemia",
+      "section_roman": "I",
       "question": "Millises järgnevatest inimese rakutüüpidest esineb vähim pre-mRNAd?",
       "options": {
         "A": "Erütrotsüütides",
@@ -78,6 +84,7 @@
     {
       "id": 6,
       "section": "Rakubioloogia ja biokeemia",
+      "section_roman": "I",
       "question": "Teadlasel on teada sebrakala (Danio rerio) valgu X primaarstruktuur (suurus ja järjestus). Milliseid järgnevatest parameetritest on võimalik teadlasel selle põhjal täpselt määrata. Vali kõige täpsem vastusevariant. 1) Valku X kodeeriva geeni pikkus 2) Valku X kodeeriva mRNA pikkus 3) Valku X kodeeriva mRNA järjestus",
       "options": {
         "A": "1",
@@ -92,6 +99,7 @@
     {
       "id": 7,
       "section": "Rakubioloogia ja biokeemia",
+      "section_roman": "I",
       "question": "Milline järgnevatest väidetest antibiootikumide kohta on väär?",
       "options": {
         "A": "Neid kasutati praktikas juba tuhandeid aastaid tagasi",
@@ -106,6 +114,7 @@
     {
       "id": 8,
       "section": "Rakubioloogia ja biokeemia",
+      "section_roman": "I",
       "question": "Joonisel on erinevate biopolümeeride monomeerid. Milline monomeeride järjekord vastab järgnevale polümeeride peamiste ülesannete järjekorrale? Geneetilise info säilitamine – geneetilise info protsessimine – energiatagavara – ensüümreaktsioonide läbiviimine",
       "options": {
         "A": "4-2-3-1",
@@ -122,6 +131,7 @@
     {
       "id": 9,
       "section": "Rakubioloogia ja biokeemia",
+      "section_roman": "I",
       "question": "Millised järgnevatest on membraansed rakuorganellid? 1) Rakutuum 2) Ribosoom 3) tRNA 4) Golgi kompleks 5) Mitokonder 6) Tuumake 7) Kare tsütoplasmavõrgustik",
       "options": {
         "A": "1, 2, 5, 6",
@@ -136,6 +146,7 @@
     {
       "id": 10,
       "section": "Rakubioloogia ja biokeemia",
+      "section_roman": "I",
       "question": "Millised eelneva küsimuse struktuuridest esinevad bakterites?",
       "options": {
         "A": "2, 3",
@@ -150,6 +161,7 @@
     {
       "id": 11,
       "section": "Rakubioloogia ja biokeemia",
+      "section_roman": "I",
       "question": "Milline järgnevatest struktuuridest on osa HI-viiruse partiklist?",
       "options": {
         "A": "Tsentriool",
@@ -164,6 +176,7 @@
     {
       "id": 12,
       "section": "Rakubioloogia ja biokeemia",
+      "section_roman": "I",
       "question": "Glükoos on kõige laialdasemalt kasutatud energiasubstraat inimkehas. Milline väide on tõene glükoosi kohta kehas?",
       "options": {
         "A": "Talletatakse kõikides rakkudes glükagoonina",
@@ -178,6 +191,7 @@
     {
       "id": 13,
       "section": "Rakubioloogia ja biokeemia",
+      "section_roman": "I",
       "question": "Milline väide on õige Gram-negatiivsete bakterite kohta?",
       "options": {
         "A": "Peale Grami järgi värvimist paistavad mikroskoobi all roosakas-punased",
@@ -192,6 +206,7 @@
     {
       "id": 14,
       "section": "Rakubioloogia ja biokeemia",
+      "section_roman": "I",
       "question": "Milline väide on õige bakterite genoomi kohta?",
       "options": {
         "A": "Sisaldab introneid",
@@ -206,7 +221,8 @@
     {
       "id": 15,
       "section": "Rakubioloogia ja biokeemia",
-      "question": "Milline kombinatsioon sisaldab kõiki nimetatud rasvlahustuvaid vitamiine? 1) Vitamiin A 2) Vitamiin D 3 3) Vitamiin E 4) Vitamiin B 6 5) Vitamiin K 2 6) Vitamiin C",
+      "section_roman": "I",
+      "question": "Milline kombinatsioon sisaldab kõiki nimetatud rasvlahustuvaid vitamiine? 1) Vitamiin A 2) Vitamiin D₃ 3) Vitamiin E 4) Vitamiin B₆ 5) Vitamiin K₂ 6) Vitamiin C",
       "options": {
         "A": "1, 3, 4",
         "B": "1, 2, 3, 4, 5, 6",
@@ -220,6 +236,7 @@
     {
       "id": 16,
       "section": "Evolutsioon ja biosüstemaatika",
+      "section_roman": "II",
       "question": "Milline väide kirjeldab kõige paremini M. Kimura neutraalse evolutsiooniteooria seisukohti?",
       "options": {
         "A": "Kõik mutatsioonid on alati kasulikud ja tõstavad organismi kohasust",
@@ -234,6 +251,7 @@
     {
       "id": 17,
       "section": "Evolutsioon ja biosüstemaatika",
+      "section_roman": "II",
       "question": "Amniootide tunnuseks on amnioni ehk vesikesta esinemine loote arengu käigus. Amnioodid on...",
       "options": {
         "A": "kalad, kahepaiksed, roomajad",
@@ -248,6 +266,7 @@
     {
       "id": 18,
       "section": "Taimede anatoomia ja füsioloogia",
+      "section_roman": "III",
       "question": "Harilik kõrrerooste (Puccinia graminis) on kõrrelistel leviva taimehaiguse tekitaja, mis avaldub oranžide laikudena taime rohelistel osadel. Millised järgmistest väidetest hariliku kõrrerooste kohta on õiged? 1) Harilik kõrrerooste on kandseen 2) Harilik kõrrerooste on mükoplasma 3) Harilik kõrrerooste peab sugulise staadiumi läbimiseks kasvama kukerpuuliste sugukonna esindajal 4) Harilik kõrrerooste vajab levimiseks kärbeste abi 5) Hariliku kõrrerooste põhjustatav haigus pole taimele kahjulik ega vähenda viljakust",
       "options": {
         "A": "1, 3",
@@ -262,6 +281,7 @@
     {
       "id": 19,
       "section": "Taimede anatoomia ja füsioloogia",
+      "section_roman": "III",
       "question": "Milline järgnevatest paaridest (kude – koe liik) on vale?",
       "options": {
         "A": "Kambium – meristeem",
@@ -276,7 +296,8 @@
     {
       "id": 20,
       "section": "Taimede anatoomia ja füsioloogia",
-      "question": "Millised järgnevatest tunnustest on iseloomulikud kserofüütidele? 1) C -fotosüntees 3 2) Väike lehe pindala võrreldes lehe ruumalaga 3) Paks kutiikula 4) Suured rakuvaheruumid lehtedes 5) Hästiarenenud juurestik",
+      "section_roman": "III",
+      "question": "Millised järgnevatest tunnustest on iseloomulikud kserofüütidele? 1) C₃-fotosüntees 2) Väike lehe pindala võrreldes lehe ruumalaga 3) Paks kutiikula 4) Suured rakuvaheruumid lehtedes 5) Hästiarenenud juurestik",
       "options": {
         "A": "1, 2, 4",
         "B": "1, 2, 3, 5",
@@ -290,6 +311,7 @@
     {
       "id": 21,
       "section": "Taimede anatoomia ja füsioloogia",
+      "section_roman": "III",
       "question": "Paiguta järgnevad väited viisil, mis kirjeldab kõige paremini suhkru transporti floeemis. 1) Vesi liigub passiivselt sõeltorudesse 2) Lehtedes toodetakse fotosünteesi käigus suhkur 3) Lahustunud ained transporditakse aktiivtranspordiga sõeltoru rakkudesse 4) Suhkrut transporditakse rakust rakku mööda apoplasti ja/või sümplasti 5) Suhkur liigub tüve mööda alla",
       "options": {
         "A": "2, 1, 4, 3, 5",
@@ -304,6 +326,7 @@
     {
       "id": 22,
       "section": "Taimede anatoomia ja füsioloogia",
+      "section_roman": "III",
       "question": "Mis võimaldab taimel transpiratsiooni vähendada? 1) I Sügaval lehes paiknevad õhulõhed 2) II Suur lehtede kogupindala võrreldes juurtesüsteemiga 3) III Vahaga kaetud kutiikula 4) IV Trihhoomid 5) V CAM-tüüpi fotosüntees 6) VI Kuuma ilmaga taimesisese temperatuuri langetamine 7) VII Madal õhuniiskus",
       "options": {
         "A": "1, 2",
@@ -318,6 +341,7 @@
     {
       "id": 23,
       "section": "Taimede anatoomia ja füsioloogia",
+      "section_roman": "III",
       "question": "Millisele loomaraku struktuurile on kõige sarnasemad taimerakus leiduvad plasmodesmid?",
       "options": {
         "A": "Aukliidus",
@@ -332,7 +356,23 @@
     {
       "id": 24,
       "section": "Taimede anatoomia ja füsioloogia",
+      "section_roman": "III",
       "question": "Fotosünteesi võib jagada valgusest sõltuvateks reaktsioonideks ning reaktsioonideks, mis valgust ei vaja. Mida on vaja valgussõltuvate reaktsioonide edukaks toimimiseks?",
+      "options": {
+        "A": "ATP, NADPH, CO₂",
+        "B": "ADP+Pᵢ, NADP⁺, CO₂",
+        "C": "ADP+Pᵢ, NADP⁺, H₂O",
+        "D": "ATP, NADPH, O₂",
+        "E": "ATP, glükoos, O₂"
+      },
+      "has_figure_reference": false,
+      "figures": []
+    },
+    {
+      "id": 25,
+      "section": "Taimede anatoomia ja füsioloogia",
+      "section_roman": "III",
+      "question": "Milline väide karnivoorsete taimede kohta on vale?",
       "options": {
         "A": "Kõik karnivoorsed taimed on katteseemnetaimed",
         "B": "Karnivoorsus on eriti oluline toitainetevaeses keskkonnas",
@@ -346,6 +386,7 @@
     {
       "id": 26,
       "section": "Taimede anatoomia ja füsioloogia",
+      "section_roman": "III",
       "question": "Nii nagu sünnivad albiino loomad, võivad muidu rohelised taimeliigid idaneda albiinona. Mis on õige albiinotaimede kohta? Vali kõige täpsem vastusevariant. 1) Neil puudub melaniin, klorofüll on olemas ja fotosünteesivõime on normaalne 2) Neil praktiliselt puudub klorofüll ja fotosünteesivõime 3) Nad jäävad enamasti ellu ja kasvavad täiskasvanuks, sest fotosünteesivõime on normaalne 4) Nad hukkuvad idandistaadiumis, sest puudub fotosünteesivõime 5) Üldreeglina nad hukkuvad ja ei kasva täiskasvanuks, kuid on erandeid 6) Mõnel juhul on ellujäämiseks võimalik toitumine seentest või seente kaudu",
       "options": {
         "A": "1, 3",
@@ -360,6 +401,7 @@
     {
       "id": 27,
       "section": "Taimede anatoomia ja füsioloogia",
+      "section_roman": "III",
       "question": "Tuntud head söögiseened on puravikud. Mis on alljärgnevast õige puravike kohta? Vali kõige täpsem vastusevariant. 1) Puravikud kuuluvad kottseente hulka, enamik söögiseeni kuulub kandseente hulka 2) Puravikud kuuluvad kandseente hulka nagu enamik söögiseeni 3) Nende viljakehadel on eoslehekesed 4) Nende viljakehadel on torukesed 5) Kõik puravikud on söödavad 6) Puravikuliste hulka kuuluvad ka tatikad 7) Puravikuliste hulka kuuluvad ka riisikad 8) Puravikuliste hulka kuulub ka männi-kuldpoorik, kes on viimastel aastatel Eestis laiemalt levima hakanud võõrliik, hea söögiseen",
       "options": {
         "A": "1, 3, 5, 7",
@@ -374,6 +416,7 @@
     {
       "id": 28,
       "section": "Loomade anatoomia ja füsioloogia",
+      "section_roman": "IV",
       "question": "Millise järgneva selgroogsete rühma esindajate veri voolab hingamiselunditest otse keha vereringesse, läbimata vahepeal südant?",
       "options": {
         "A": "Kalade",
@@ -388,6 +431,7 @@
     {
       "id": 29,
       "section": "Loomade anatoomia ja füsioloogia",
+      "section_roman": "IV",
       "question": "Vasarhai elab suurema tõenäosusega pikemaajalise toidupuuduse edukalt üle võrreldes sama suure delfiiniga, sest…",
       "options": {
         "A": "vasarhai kulutab kehatemperatuuri reguleerimiseks vähem energiat kui delfiin.",
@@ -402,6 +446,7 @@
     {
       "id": 30,
       "section": "Loomade anatoomia ja füsioloogia",
+      "section_roman": "IV",
       "question": "Milline loetletud tunnustest on ühine nii okasnahksete (Echinodermata) kui ka kõrveraksete ehk ainuõõssete (Cnidaria) hõimkondadele?",
       "options": {
         "A": "Eranditult mereline eluviis",
@@ -416,6 +461,7 @@
     {
       "id": 31,
       "section": "Loomade anatoomia ja füsioloogia",
+      "section_roman": "IV",
       "question": "Millisele kalaseltsile on iseloomulik rasvauime esinemine selja- ja sabauime vahel?",
       "options": {
         "A": "Karpkalalised",
@@ -430,6 +476,7 @@
     {
       "id": 32,
       "section": "Loomade anatoomia ja füsioloogia",
+      "section_roman": "IV",
       "question": "Milline väide on õige limuste hõimkonda kuuluva karpide (Bivalvia) klassi kohta?",
       "options": {
         "A": "Karpide koda koosneb peamiselt kitiinist",
@@ -444,6 +491,7 @@
     {
       "id": 33,
       "section": "Loomade anatoomia ja füsioloogia",
+      "section_roman": "IV",
       "question": "Millises alloleval joonisel märgitud piirkonnas asuvad valdavalt putukate hingamisavad ehk stigmad?",
       "options": {
         "A": "A",
@@ -460,6 +508,7 @@
     {
       "id": 34,
       "section": "Loomade anatoomia ja füsioloogia",
+      "section_roman": "IV",
       "question": "Mis moodustab suurima osa hambaemaili all oleva dentiini orgaanilisest ainest?",
       "options": {
         "A": "kollageen",
@@ -474,6 +523,7 @@
     {
       "id": 35,
       "section": "Loomade anatoomia ja füsioloogia",
+      "section_roman": "IV",
       "question": "Transplantaadi siirdamisel tuleb kindlaks teha, et retsipiendil pole juba enne protseduuri antikehasid doonori kudede vastu. Selleks kasutatakse:",
       "options": {
         "A": "Retsipiendi seerumit ja doonori rakke",
@@ -488,6 +538,7 @@
     {
       "id": 36,
       "section": "Loomade anatoomia ja füsioloogia",
+      "section_roman": "IV",
       "question": "Milline väide on tõene insuliini kohta?",
       "options": {
         "A": "Toodetakse pankrease α-rakkudes",
@@ -502,6 +553,7 @@
     {
       "id": 37,
       "section": "Loomade anatoomia ja füsioloogia",
+      "section_roman": "IV",
       "question": "Millises järjekorras läbib veri järgnevad anatoomilised struktuurid saabudes suurest vereringest? 1) parem koda 2) vasak koda 3) parem vatsake 4) vasak vatsake 5) õõnesveen 6) aort 7) kopsuarter 8) kopsuveen",
       "options": {
         "A": "1, 3, 7, 8, 2, 4, 6, 5",
@@ -516,6 +568,7 @@
     {
       "id": 38,
       "section": "Geneetika",
+      "section_roman": "V",
       "question": "Mida tähendab, et kaks geeni on homoloogsed?",
       "options": {
         "A": "Need geenid asuvad samas kromosoomis",
@@ -530,6 +583,7 @@
     {
       "id": 39,
       "section": "Geneetika",
+      "section_roman": "V",
       "question": "Joonisel on toodud patsiendi karüotüüp ehk kromosoomistik, kellel esineb võrdlemisi sagedane sündroom (1:1000 naisest). Millise sündroomiga on tegu?",
       "options": {
         "A": "Fragiilse X-i sündroom",
@@ -546,6 +600,7 @@
     {
       "id": 40,
       "section": "Geneetika",
+      "section_roman": "V",
       "question": "A-veregrupiga naine, kelle emal on A-veregrupp ja isal 0-veregrupp, abiellus B-veregrupiga mehega. Milliste genotüüpidega järglasi ja millise tõenäosusega võib paar saada?",
       "options": {
         "A": "25% IAIA, 50% IAIB ja 25% IBIB",
@@ -560,6 +615,7 @@
     {
       "id": 41,
       "section": "Geneetika",
+      "section_roman": "V",
       "question": "Oletame, et võhumõõkade värvust määravad kaks geeni. Geenil A on kaks alleeli: dominantne A alleel määrab punase pigmendi tekkimise ja retsessiivne a alleel määrab värvuse puudumise. Geenil B on samuti kaks alleeli: dominantne B alleel määrab siniste pigmendi tekkimise ja retsessiivne b alleel määrab värvuse puudumise. Vähemalt ühe dominantse alleeli olemasolul mõlemast geenist (A_B_) saame lillad võhumõõgad punase ja sinise pigmendi kombineerumisel. Kui on olemas ainult üks dominantne alleel (A_bb või aaB_), on lill vastavalt punane või sinine. Kui dominantseid alleele ei ole (aabb), on lill valge. Kui kaks heterosügootset lillat võhumõõka (AaBb) ristatakse, siis milline on järglaste fenotüübiline suhe?",
       "options": {
         "A": "9 lillat: 3 punast: 3 sinist: 1 valge",
@@ -574,7 +630,8 @@
     {
       "id": 42,
       "section": "Geneetika",
-      "question": "Silmavärvuse avaldumine on määratud polümeerselt. Polümeersus tähendab seda, et ühele tunnusele avaldavad samasugust toimet mitu lookust. Tunnuse avaldumismäär sõltub sellest, mitu dominantset alleeli nende lookuste peale kokku on. Milline võib olla laste silmavärv ja millise tõenäosusega, kui ema on pruunide silmadega (A a ;A A ;A A ;A A ) ja isa pähklipruunide silmadega (a a ;A A ;A a ;A A )? 1 1 2 2 3 3 4 4 1 1 2 2 3 3 4 4 Dominantsete Silmavärv alleelide arv 0 helesinine 1 sinine 2 tumesinine 3 hall 4 roheline 5 pähklipruun 6 helepruun 7 pruun 8 must",
+      "section_roman": "V",
+      "question": "Silmavärvuse avaldumine on määratud polümeerselt. Polümeersus tähendab seda, et ühele tunnusele avaldavad samasugust toimet mitu lookust. Tunnuse avaldumismäär sõltub sellest, mitu dominantset alleeli nende lookuste peale kokku on. Milline võib olla laste silmavärv ja millise tõenäosusega, kui ema on pruunide silmadega (A₁a₁;A₂A₂;A₃A₃;A₄A₄) ja isa pähklipruunide silmadega (a₁a₁;A₂A₂;A₃a₃;A₄A₄)? Dominantsete Silmavärv alleelide arv 0 helesinine 1 sinine 2 tumesinine 3 hall 4 roheline 5 pähklipruun 6 helepruun 7 pruun 8 must",
       "options": {
         "A": "Tõenäosus, et sünnib pähklipruunide, helepruunide või pruunide silmadega laps on võrdne: 33,3%.",
         "B": "Tõenäosus, et sünnib pähklipruunide silmadega laps, on 50%, helepruunide silmadega 25% ja pruunide silmadega 25%.",
@@ -590,6 +647,7 @@
     {
       "id": 43,
       "section": "Ökoloogia ja etoloogia",
+      "section_roman": "VI",
       "question": "Liikidevahelises suhtluseks kasutavad keemilised ühendid jaotatakse vastavalt oma mõjule suhtluse osapooltele kolmeks: kairomoonideks, allomoonideks ja sünomoonideks. Kairomoon toob kasu keemilise signaali vastuvõtjale, ent on saatjale kahjulik. Allomoon on kasulik keemilise signaali saatjale, kuid ei mõjuta oluliselt vastuvõtjat. Sünomoon on kasulik nii signaali saatjale kui ka vastuvõtjale. Hüpoteetiline taimeliik toodab lenduvat keemilist ühendit, mis meelitab ligi taimetoidulise mardikaliigi, kelle tõugud toituvad hüpoteetilisest taimeliigist. Sama lenduv keemiline ühend tõmbab ligi ka parasitoidse herilaseliigi, kes muneb oma munad taimetoidulise mardikaliigi tõukudesse. Milline järgmistest väidetest kehtib nimetatud lenduva ühendi kohta?",
       "options": {
         "A": "See toimib sünomoonina taime- ja mardikaliigi ning allomoonina taime- ja herilaseliigi vahel.",
@@ -604,6 +662,7 @@
     {
       "id": 44,
       "section": "Ökoloogia ja etoloogia",
+      "section_roman": "VI",
       "question": "Mis on tuhatjalgsete peamine kaitsemehhanism ohu korral?",
       "options": {
         "A": "Valusasti hammustamine, enamasti on hammustus mürgine",
@@ -618,6 +677,7 @@
     {
       "id": 45,
       "section": "Ökoloogia ja etoloogia",
+      "section_roman": "VI",
       "question": "2025. aasta lind on kormoran (Phalacrocorax carbo). Milline väide kormorani kohta on tõene?",
       "options": {
         "A": "Kormoran on Eestis võõrliik.",
@@ -632,6 +692,7 @@
     {
       "id": 46,
       "section": "Ökoloogia ja etoloogia",
+      "section_roman": "VI",
       "question": "Mis on vale invasiivsete võõrliikide kohta?",
       "options": {
         "A": "Loomsed võõrliigid toituvad kohalikest taime- või loomaliikidest ja võivad sellega neid kahjustada",
@@ -646,6 +707,7 @@
     {
       "id": 47,
       "section": "Ökoloogia ja etoloogia",
+      "section_roman": "VI",
       "question": "Veisehaigur on valge sulestikuga lind, keda leidub peamiselt troopikas ja subtroopilistes piirkondades. Tal on omapärane küttimisstrateegia: ta istub karjaloomade seljas ning sööb nende mäletsemise käigus lendu tõusvaid putukaid. Milline järgnevatest väidetest on tõene?",
       "options": {
         "A": "Tegemist on kommensalismiga",
@@ -660,6 +722,7 @@
     {
       "id": 48,
       "section": "Ökoloogia ja etoloogia",
+      "section_roman": "VI",
       "question": "Mida intensiivsem on ühe kalaliigi isendi punase värvi intensiivsus, seda suurem on tema edukus partneri leidmisel, kuid seda suurem on ka oht silma torgata röövkaladele. Enamiku kalade värvus on looduses mingi vahepealse, optimaalse (O) intensiivsusega. Milline alltoodud optimaalsusmudelitest vastab parimal moel sellele olukorrale?",
       "options": {
         "A": "A",
@@ -676,6 +739,7 @@
     {
       "id": 49,
       "section": "Ökoloogia ja etoloogia",
+      "section_roman": "VI",
       "question": "Eestis tegeldakse pärandkoosluste taastamise ja säilitamisega, milleks on vaja teada, mis neid ohustab. Millised tegurid seavad ohtu rannaniitude, pärandkoosluste ühe tüübi, säilimist? 1) Üleujutused 2) Roostumine 3) Hoolduse puudumine 4) Karjatamine 5) Võsastumine 6) Tugev soolsus",
       "options": {
         "A": "2, 3, 5",
@@ -690,6 +754,7 @@
     {
       "id": 50,
       "section": "Ökoloogia ja etoloogia",
+      "section_roman": "VI",
       "question": "Miks torkavad jaanalinnud oma pea liiva alla?",
       "options": {
         "A": "Nad otsivad sealt süüa",

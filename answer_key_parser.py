@@ -34,7 +34,7 @@ BASE_DIR = Path(__file__).resolve().parent
 
 # "12. C", "7.  A", etc. Requires the letter to be followed by a
 # non-letter (space, newline, end of string) so we don't match inside words.
-QA_PATTERN = re.compile(r"(?<!\d)(\d{1,3})\.\s*([A-E])(?![A-Za-z])")
+QA_PATTERN = re.compile(r"(?<!\d)(\d{1,3})\.\s*([A-J])(?![A-Za-z])")  # F-J: one 2018/19 question
 
 
 def parse_answer_key_text(text: str, num_questions: int | None = None) -> dict:

@@ -49,7 +49,7 @@ MIN_VECTOR_H = 20
 MIN_VECTOR_PARTS = 3   # a lone line is an underline, not a figure
 MERGE_GAP = 8          # pt; graphics closer than this are one figure
 
-QNUM_RE = re.compile(r"^(\d{1,3})\.?$")
+QNUM_RE = re.compile(r"^(\d{1,3})(?:[-–]\d{1,3})?\.?$")
 
 
 # --------------------------------------------------------------------------
@@ -98,7 +98,7 @@ def find_question_anchors(pdf):
     for pi, page in enumerate(pdf.pages):
         words = page.extract_words(keep_blank_chars=False, use_text_flow=True)
         for i, w in enumerate(words[:-1]):
-            if w["text"].strip().lower() != "küsimus":
+            if w["text"].strip().lower() not in ("küsimus", "küsimused"):
                 continue
             nxt = words[i + 1]
             m = QNUM_RE.match(nxt["text"].strip())

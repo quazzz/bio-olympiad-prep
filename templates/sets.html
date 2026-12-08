@@ -55,5 +55,28 @@
   <div class="cta-row">
     <a class="btn btn-primary" href="{{ url_for('import_set') }}">+ Impordi uus aastakäik</a>
   </div>
+
+  <div class="archive-box">
+    <h2>Eellaaditud arhiiv</h2>
+    <p>
+      Rakendus laeb automaatselt {{ archive_count }} piirkonnavooru gümnaasiumitööd koos vastustega
+      <a href="{{ archive_page }}" target="_blank" rel="noopener">TÜ Teaduskooli arhiivist</a>
+      (2025/26, 2024/25, 2023/24, 2022/23, 2021/22, 2018/19, 2017/18). Nimekiri on failis <code>archive.py</code>.
+    </p>
+    {% if preload.log %}
+      <ul class="archive-log">
+        {% for entry in preload.log %}
+          <li class="{{ 'ok' if entry.ok else 'bad' }}"><strong>{{ entry.year }}</strong> — {{ entry.msg }}</li>
+        {% endfor %}
+      </ul>
+    {% endif %}
+    {% if preload.running %}
+      <p><em>Laadimine käib ({{ preload.done }}/{{ preload.total }})…</em></p>
+    {% else %}
+      <form method="post" action="{{ url_for('archive_preload') }}">
+        <button type="submit" class="btn btn-small">↻ Lae puuduvad uuesti</button>
+      </form>
+    {% endif %}
+  </div>
 </section>
 {% endblock %}

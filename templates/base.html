@@ -20,6 +20,11 @@
     </nav>
   </header>
 
+  <div class="preload-banner" id="preload-banner" {% if not preload_running %}hidden{% endif %}>
+    <span class="spinner" aria-hidden="true"></span>
+    <span id="preload-text">Laen olümpiaaditöid arhiivist…</span>
+  </div>
+
   {% with messages = get_flashed_messages() %}
     {% if messages %}
       <div class="flash-container">
@@ -42,6 +47,25 @@
       </a>. See on mitteametlik harjutusrakendus.
     </p>
   </footer>
+  {% if preload_running %}
+  <script>
+    (function poll() {
+      fetch("{{ url_for('preload_status') }}").then(r => r.json()).then(st => {
+        const t = document.getElementById('preload-text');
+        if (st.running) {
+          t.textContent = `Laen olümpiaaditöid arhiivist… ${st.done}/${st.total}` + (st.current ? ` (praegu ${st.current})` : '');
+          setTimeout(poll, 2500);
+        } else {
+          const bad = st.log.filter(x => !x.ok).length;
+          t.innerHTML = bad
+            ? `Arhiiv laaditud, ${bad} tööd ebaõnnestus — vaata <a href="{{ url_for('sets_view') }}">Aastakäigud</a>.`
+            : 'Kõik arhiivi tööd on laaditud. <a href="">Värskenda lehte</a>';
+          document.querySelector('#preload-banner .spinner').hidden = true;
+        }
+      }).catch(() => setTimeout(poll, 5000));
+    })();
+  </script>
+  {% endif %}
   <script>window.WORDS_API = "{{ url_for('api_words_list') }}";</script>
   <script src="{{ url_for('static', filename='words.js') }}" defer></script>
 </body>

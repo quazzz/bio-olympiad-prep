@@ -225,3 +225,34 @@ The section name is used as a cross-check. If a name clearly belongs to another
 topic, the name wins and the page shows a warning. Other spellings of a topic
 name seen in the PDFs are listed under the topic. A question that says
 "eelmise/eelneva küsimuse ..." always stays right after the question it refers to.
+
+## Preloaded archive (2017/18 – 2025/26)
+
+`archive.py` lists the regional-round gymnasium papers (questions + answer keys,
+Estonian versions) from the TÜ Teaduskool archive:
+2025/26, 2024/25, 2023/24, 2022/23, 2021/22, 2018/19, 2017/18.
+
+When the app starts, it imports every exam from that list that isn't there yet
+(in the background; a green bar at the top shows the progress). It also adds
+missing answer keys and figures to exams that are already imported. The
+**Aastakäigud** page shows the result per year and has a **↻ Lae puuduvad
+uuesti** button if something failed (e.g. no internet). To add another year,
+add a line to `archive.py`.
+
+The parser also understands the older layouts: grouped headings like
+"Küsimused 11-12" (the shared intro is added to each of those questions) and
+options F–J.
+
+## Parser fixes (parser version 2)
+
+- "Küsimus 25." (with a period) is recognised; 2024/25 now has all 50 questions
+  (before, Q25 was missing and Q24 showed Q25's answer options).
+- Chemical formulas keep their sub/superscripts: CO₂, ADP+Pᵢ, NADP⁺, H₂O.
+- Words hyphenated across a line break are joined ("kromo-somaalne" ->
+  "kromosomaalne"), real hyphens are kept ("taime- ja loomarakk", "pre-mRNA").
+- A question printed without its heading (2017/18 Q14) gets its number; a
+  stray heading elsewhere is ignored.
+- Roman numerals inside a question no longer start a new section.
+- Answer keys are read up to the highest question number (Q50 was dropped).
+
+Exams imported with the old parser are re-parsed automatically on the next start.

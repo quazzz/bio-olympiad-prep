@@ -18,6 +18,8 @@ New in this version
 - Figures/pictures from the PDF are extracted (figure_extractor.py) and shown
   with their question. Older sets get their figures extracted automatically
   the first time the quiz is opened (or via the button on /sets).
+- Past exams (2017/18 ... 2025/26, see archive.py) are imported automatically
+  in the background the first time the app runs.
 - "Teemade kaupa" (/train): pick topics (Rakubioloogia ja biokeemia, Taimede
   ...) and a number of questions; questions on those topics are pooled from ALL
   imported exams, shuffled, and graded with each exam's own answer key.
@@ -34,6 +36,7 @@ Then open http://127.0.0.1:5000
 import json
 import random
 import re
+import threading
 import time
 import uuid
 from datetime import datetime
@@ -48,6 +51,7 @@ import parser as question_parser
 import answer_key_parser
 import figure_extractor
 import topics
+from archive import ARCHIVE_EXAMS, ARCHIVE_PAGE
 from downloader import download_pdf, DownloadError, _safe_filename
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -70,8 +74,10 @@ def load_index():
 
 
 def save_index(index_data):
-    with INDEX_PATH.open("w", encoding="utf-8") as f:
+    tmp = INDEX_PATH.with_suffix(".tmp")
+    with tmp.open("w", encoding="utf-8") as f:
         json.dump(index_data, f, ensure_ascii=False, indent=2)
+    tmp.replace(INDEX_PATH)
 
 
 def set_dir(set_id):
@@ -321,7 +327,11 @@ def sets_view():
                 "figures_extracted": bool(quiz["questions"]) and "figures" in quiz["questions"][0],
             }
         )
-    return render_template("sets.html", sets_info=sets_info, active_id=active_id)
+    sets_info.sort(key=lambda x: str(x["meta"].get("year", "")), reverse=True)
+    return render_template(
+        "sets.html", sets_info=sets_info, active_id=active_id,
+        preload=PRELOAD, archive_page=ARCHIVE_PAGE, archive_count=len(ARCHIVE_EXAMS),
+    )
 
 
 @app.route("/sets/select/<set_id>", methods=["POST"])
@@ -359,6 +369,89 @@ def figure_file(set_id, filename):
 # --------------------------------------------------------------------------
 # Routes: import a new year's questions PDF from a URL
 # --------------------------------------------------------------------------
+class ImportFailed(Exception):
+    pass
+
+
+DATA_LOCK = threading.RLock()  # index.json is also written by the preload thread
+
+
+def max_question_number(questions):
+    return max((int(q["id"]) for q in questions), default=0)
+
+
+def import_answer_key(set_id, answer_key_url, num_questions):
+    """Download + parse an answer-key PDF and store it. Returns #answers."""
+    local_key_pdf = download_pdf(answer_key_url, IMPORTS_TMP_DIR)
+    key_text = question_parser.extract_text_from_pdf(local_key_pdf)
+    answers = answer_key_parser.parse_answer_key_text(key_text, num_questions=num_questions)
+    if not answers:
+        raise ImportFailed("vastuste PDF-ist ei leitud ühtegi vastust")
+    save_answer_key(set_id, {"official": True, "source": answer_key_url, "answers": answers})
+    with DATA_LOCK:
+        index_data = load_index()
+        if set_id in index_data["sets"]:
+            index_data["sets"][set_id]["answer_key_source_url"] = answer_key_url
+            save_index(index_data)
+    return len(answers)
+
+
+def import_exam(year_label, questions_url, answer_key_url=None, set_id=None, make_active=False):
+    """
+    Download, parse and store one exam (questions, figures, answer key).
+    Returns (set_id, num_questions, [notes]). Raises ImportFailed.
+    """
+    set_id = set_id or slugify_set_id(year_label)
+    notes = []
+    try:
+        local_pdf = download_pdf(questions_url, IMPORTS_TMP_DIR)
+        full_text = question_parser.extract_text_from_pdf(local_pdf)
+        questions = question_parser.parse_full_text(full_text)
+    except DownloadError as exc:
+        raise ImportFailed(f"küsimuste PDF-i allalaadimine ebaõnnestus: {exc}")
+    except SystemExit as exc:
+        raise ImportFailed(f"küsimuste PDF-i ei õnnestunud lugeda: {exc}")
+    if not questions:
+        raise ImportFailed("PDF-ist ei leitud ühtegi küsimust (teistsugune ülesehitus?)")
+
+    question_set = question_parser.build_question_set(
+        questions,
+        source_url=questions_url,
+        title=f"Eesti koolinoorte bioloogiaolümpiaad — Piirkonnavoor ({year_label}, gümnaasium)",
+    )
+    set_dir(set_id).mkdir(parents=True, exist_ok=True)
+    try:
+        figures = figure_extractor.extract_figures(local_pdf, set_dir(set_id) / "figures")
+    except Exception as exc:
+        figures = {}
+        notes.append(f"joonised jäid eraldamata: {exc}")
+    figure_extractor.attach_figures_to_question_set(question_set, figures)
+    save_quiz(set_id, question_set)
+    if not (set_dir(set_id) / "answer_key.json").exists():
+        save_answer_key(set_id, {"official": False, "source": None, "answers": {}})
+
+    with DATA_LOCK:
+        index_data = load_index()
+        index_data["sets"][set_id] = {
+            "label": f"{year_label} — Piirkonnavoor, gümnaasium",
+            "year": year_label,
+            "questions_source_url": questions_url,
+            "answer_key_source_url": None,
+        }
+        if make_active:
+            index_data["active"] = set_id
+        save_index(index_data)
+
+    if answer_key_url:
+        try:
+            n = import_answer_key(set_id, answer_key_url, max_question_number(questions))
+            if n < len(questions):
+                notes.append(f"vastuste võtmest leiti {n}/{len(questions)} vastust — kontrolli käsitsi")
+        except (DownloadError, ImportFailed) as exc:
+            notes.append(f"vastuste võti jäi importimata: {exc}")
+    return set_id, len(questions), notes
+
+
 @app.route("/import", methods=["GET", "POST"])
 def import_set():
     if request.method == "POST":
@@ -372,90 +465,146 @@ def import_set():
         if not questions_url:
             flash("A link to the questions PDF is required.")
             return redirect(url_for("import_set"))
-
-        set_id = slugify_set_id(year_label)
-
-        # --- Download + parse the questions PDF ---
         try:
-            local_pdf = download_pdf(questions_url, IMPORTS_TMP_DIR)
-            full_text = question_parser.extract_text_from_pdf(local_pdf)
-            questions = question_parser.parse_full_text(full_text)
-        except DownloadError as exc:
-            flash(f"Could not fetch the questions PDF: {exc}")
+            set_id, n, notes = import_exam(year_label, questions_url, answer_key_url or None,
+                                           make_active=True)
+        except ImportFailed as exc:
+            flash(f"Import ebaõnnestus: {exc}")
             return redirect(url_for("import_set"))
-        except SystemExit as exc:
-            flash(f"Could not parse the questions PDF: {exc}")
-            return redirect(url_for("import_set"))
-
-        if not questions:
-            flash(
-                "No questions could be found in that PDF. It may use a "
-                "different layout than expected — check parser.py."
-            )
-            return redirect(url_for("import_set"))
-
-        question_set = question_parser.build_question_set(
-            questions,
-            source_url=questions_url,
-            title=f"Eesti koolinoorte bioloogiaolümpiaad — Piirkonnavoor ({year_label}, gümnaasium)",
-        )
-
-        set_dir(set_id).mkdir(parents=True, exist_ok=True)
-        try:
-            figures = figure_extractor.extract_figures(local_pdf, set_dir(set_id) / "figures")
-        except Exception as exc:
-            figures = {}
-            flash(f"Joonised jäid eraldamata: {exc}")
-        figure_extractor.attach_figures_to_question_set(question_set, figures)
-        save_quiz(set_id, question_set)
-
-        # --- Optionally download + parse the answer key too ---
-        key_result_msg = ""
-        answer_key_source = None
-        answers = {}
-        if answer_key_url:
-            try:
-                local_key_pdf = download_pdf(answer_key_url, IMPORTS_TMP_DIR)
-                key_text = question_parser.extract_text_from_pdf(local_key_pdf)
-                answers = answer_key_parser.parse_answer_key_text(
-                    key_text, num_questions=len(questions)
-                )
-                answer_key_source = answer_key_url
-                if len(answers) < len(questions):
-                    key_result_msg = (
-                        f" Warning: only found {len(answers)} of "
-                        f"{len(questions)} answers in the key PDF — check it manually."
-                    )
-                else:
-                    key_result_msg = f" Answer key imported ({len(answers)} answers)."
-            except DownloadError as exc:
-                key_result_msg = f" (Answer key not imported: {exc})"
-
-        save_answer_key(
-            set_id,
-            {
-                "official": bool(answers),
-                "source": answer_key_source,
-                "answers": answers,
-            },
-        )
-
-        # --- Register the set in the index and make it active ---
-        index_data = load_index()
-        index_data["sets"][set_id] = {
-            "label": f"{year_label} — Piirkonnavoor, gümnaasium",
-            "year": year_label,
-            "questions_source_url": questions_url,
-            "answer_key_source_url": answer_key_source,
-        }
-        index_data["active"] = set_id
-        save_index(index_data)
         session["active_set"] = set_id
-
-        flash(f"Imported {len(questions)} questions for {year_label}.{key_result_msg}")
+        flash(f"Imporditud {n} küsimust ({year_label})." + "".join(f" NB: {x}." for x in notes))
         return redirect(url_for("sets_view"))
 
-    return render_template("import.html")
+    return render_template("import.html", archive_page=ARCHIVE_PAGE)
+
+
+# --------------------------------------------------------------------------
+# Preloading the built-in archive (archive.py) in a background thread
+# --------------------------------------------------------------------------
+PRELOAD = {"running": False, "started": False, "done": 0, "total": len(ARCHIVE_EXAMS),
+           "current": None, "log": []}
+
+
+def _find_set_for(exam, index_data):
+    for sid, meta in index_data["sets"].items():
+        if meta.get("questions_source_url") == exam["questions_url"]:
+            return sid
+    sid = slugify_set_id(exam["year"])
+    return sid if sid in index_data["sets"] else None
+
+
+def preload_archive():
+    """Import every archive exam that is missing, and fill in what's missing
+    (answer key, figures, year label) for exams that are already there."""
+    PRELOAD.update(running=True, done=0, log=[])
+    try:
+        for exam in ARCHIVE_EXAMS:
+            year = exam["year"]
+            PRELOAD["current"] = year
+            try:
+                with DATA_LOCK:
+                    index_data = load_index()
+                    sid = _find_set_for(exam, index_data)
+                if sid is None:
+                    sid, n, notes = import_exam(year, exam["questions_url"], exam["answers_url"])
+                    PRELOAD["log"].append({"year": year, "ok": True,
+                                           "msg": f"{n} küsimust imporditud" + "".join(f"; {x}" for x in notes)})
+                    continue
+
+                fixed = []
+                with DATA_LOCK:
+                    index_data = load_index()
+                    meta = index_data["sets"][sid]
+                    if meta.get("year") != year:  # e.g. old label "24"
+                        meta["year"] = year
+                        meta["label"] = f"{year} — Piirkonnavoor, gümnaasium"
+                        save_index(index_data)
+                        fixed.append("nimi parandatud")
+                quiz = load_quiz(sid)
+                if quiz.get("parser_version", 1) < question_parser.PARSER_VERSION:
+                    _, n, notes = import_exam(year, exam["questions_url"], exam["answers_url"], set_id=sid)
+                    fixed.append(f"uue parseriga uuesti loetud ({n} küsimust)" + "".join(f"; {x}" for x in notes))
+                    quiz = load_quiz(sid)
+                if not load_answer_key(sid).get("official") and exam.get("answers_url"):
+                    n = import_answer_key(sid, exam["answers_url"], max_question_number(quiz["questions"]))
+                    fixed.append(f"vastuste võti lisatud ({n})")
+                if quiz["questions"] and "figures" not in quiz["questions"][0]:
+                    n = extract_set_figures(sid)
+                    fixed.append(f"{n} joonist")
+                PRELOAD["log"].append({"year": year, "ok": True,
+                                       "msg": "olemas" + (": " + ", ".join(fixed) if fixed else "")})
+            except Exception as exc:  # keep going with the other years
+                PRELOAD["log"].append({"year": year, "ok": False, "msg": str(exc)})
+            finally:
+                PRELOAD["done"] += 1
+        reparse_other_sets()
+    finally:
+        PRELOAD.update(running=False, current=None)
+
+
+def reparse_other_sets():
+    """Sets imported by hand (not in archive.py) also get re-parsed when the
+    parser has improved, keeping their answer key."""
+    archive_urls = {e["questions_url"] for e in ARCHIVE_EXAMS}
+    for sid, meta in list(load_index()["sets"].items()):
+        url = meta.get("questions_source_url")
+        if not url or url in archive_urls:
+            continue
+        try:
+            if load_quiz(sid).get("parser_version", 1) >= question_parser.PARSER_VERSION:
+                continue
+            _, n, _ = import_exam(meta.get("year") or sid, url, meta.get("answer_key_source_url"), set_id=sid)
+            PRELOAD["log"].append({"year": meta.get("year") or sid, "ok": True,
+                                   "msg": f"uue parseriga uuesti loetud ({n} küsimust)"})
+        except Exception as exc:
+            PRELOAD["log"].append({"year": meta.get("year") or sid, "ok": False, "msg": str(exc)})
+
+
+def start_preload():
+    if PRELOAD["running"]:
+        return False
+    PRELOAD["started"] = True
+    PRELOAD["running"] = True
+    threading.Thread(target=preload_archive, daemon=True, name="archive-preload").start()
+    return True
+
+
+def archive_missing():
+    """Years that still need work: not imported, no answer key, or parsed
+    with an older parser version."""
+    index_data = load_index()
+    missing = []
+    for exam in ARCHIVE_EXAMS:
+        sid = _find_set_for(exam, index_data)
+        if (sid is None or not load_answer_key(sid).get("official")
+                or load_quiz(sid).get("parser_version", 1) < question_parser.PARSER_VERSION):
+            missing.append(exam["year"])
+    for sid, meta in index_data["sets"].items():
+        if meta.get("questions_source_url") and \
+                load_quiz(sid).get("parser_version", 1) < question_parser.PARSER_VERSION:
+            missing.append(meta.get("year") or sid)
+    return list(dict.fromkeys(missing))
+
+
+@app.before_request
+def _auto_preload():
+    # Once per app start: fetch whatever is missing from the archive
+    if not PRELOAD["started"]:
+        PRELOAD["started"] = True
+        if archive_missing():
+            start_preload()
+
+
+@app.route("/api/preload-status")
+def preload_status():
+    return jsonify({k: PRELOAD[k] for k in ("running", "done", "total", "current", "log")})
+
+
+@app.route("/archive/preload", methods=["POST"])
+def archive_preload():
+    if start_preload():
+        flash("Laen arhiivist puuduvaid töid… see võtab mõne minuti.")
+    return redirect(url_for("sets_view"))
 
 
 # --------------------------------------------------------------------------
@@ -487,7 +636,7 @@ def answer_key_admin():
                 local_key_pdf = download_pdf(answer_key_url, IMPORTS_TMP_DIR)
                 key_text = question_parser.extract_text_from_pdf(local_key_pdf)
                 answers = answer_key_parser.parse_answer_key_text(
-                    key_text, num_questions=len(quiz["questions"])
+                    key_text, num_questions=max_question_number(quiz["questions"])
                 )
             except DownloadError as exc:
                 flash(f"Could not fetch the answer-key PDF: {exc}")
@@ -520,7 +669,7 @@ def answer_key_admin():
         for q in quiz["questions"]:
             qid = str(q["id"])
             val = request.form.get(f"key_{qid}", "").strip().upper()
-            if val in ("A", "B", "C", "D", "E"):
+            if re.fullmatch(r"[A-J]", val):
                 new_answers[qid] = val
         key_data = {
             "official": bool(new_answers),
@@ -531,6 +680,8 @@ def answer_key_admin():
         flash("Answer key saved.")
         return redirect(url_for("answer_key_admin"))
 
+    for q in quiz["questions"]:
+        q["letters"] = sorted(set(q.get("options", {})) | {"A", "B", "C", "D", "E"})
     return render_template(
         "answer_key_admin.html",
         quiz=quiz,
@@ -559,7 +710,8 @@ def build_question_pool():
     """
     index_data = load_index()
     groups, warnings, set_labels = [], [], {}
-    for set_id, meta in index_data["sets"].items():
+    ordered_sets = sorted(index_data["sets"].items(), key=lambda kv: str(kv[1].get("year", "")), reverse=True)
+    for set_id, meta in ordered_sets:
         try:
             quiz = load_quiz(set_id)
         except (OSError, ValueError):
@@ -631,9 +783,42 @@ def train_view():
     )
 
 
+TRAINING_DIR = DATA_DIR / "training"
+
+
+def _training_path(tid):
+    return TRAINING_DIR / f"{tid}.json" if tid and re.fullmatch(r"[0-9a-f]{32}", tid) else None
+
+
+def get_training():
+    """The current training round. Kept in data/training/<id>.json because a
+    long round (hundreds of questions) does not fit in the session cookie."""
+    path = _training_path(session.get("train_id"))
+    if not path or not path.exists():
+        return None
+    with path.open(encoding="utf-8") as f:
+        return json.load(f)
+
+
+def save_training(train):
+    TRAINING_DIR.mkdir(parents=True, exist_ok=True)
+    tid = train.setdefault("id", uuid.uuid4().hex)
+    with _training_path(tid).open("w", encoding="utf-8") as f:
+        json.dump(train, f, ensure_ascii=False)
+    session["train_id"] = tid
+    # tidy up rounds older than 30 days
+    cutoff = time.time() - 30 * 86400
+    for old in TRAINING_DIR.glob("*.json"):
+        try:
+            if old.stat().st_mtime < cutoff:
+                old.unlink()
+        except OSError:
+            pass
+
+
 def _start_training(items, choice):
-    session["train"] = {"items": items, "started_at": time.time(), **choice}
-    session.pop("train_result", None)
+    choice = {k: v for k, v in choice.items() if k not in ("id", "items", "started_at", "result")}
+    save_training({"items": items, "started_at": time.time(), **choice})
     return redirect(url_for("train_quiz"))
 
 
@@ -686,7 +871,7 @@ def train_start():
 
 @app.route("/train/quiz")
 def train_quiz():
-    train = session.get("train")
+    train = get_training()
     if not train:
         return redirect(url_for("train_view"))
     questions = load_training_questions(train["items"])
@@ -708,21 +893,22 @@ def train_quiz():
 
 @app.route("/train/submit", methods=["POST"])
 def train_submit():
-    train = session.get("train")
+    train = get_training()
     if not train:
         return redirect(url_for("train_view"))
     responses = [request.form.get(f"a_{i}") for i in range(len(train["items"]))]
     started = train.get("started_at")
-    session["train_result"] = {
+    train["result"] = {
         "responses": responses,
         "elapsed": int(time.time() - started) if started else None,
     }
+    save_training(train)
     return redirect(url_for("train_results"))
 
 
 def _grade_training():
-    train = session.get("train")
-    result = session.get("train_result")
+    train = get_training()
+    result = train.get("result") if train else None
     if not train or not result:
         return None
     questions = load_training_questions(train["items"])
@@ -774,16 +960,26 @@ def train_retry():
     if not graded:
         return redirect(url_for("train_view"))
     review, _, _ = graded
-    items = [[r["set_id"], int(r["id"])] for r in review
-             if r["correct_letter"] and not r["is_correct"]]
-    if not items:
+    wrong = [r for r in review if r["correct_letter"] and not r["is_correct"]]
+    if not wrong:
         flash("Valesti vastatud küsimusi pole — tubli!")
         return redirect(url_for("train_results"))
-    random.shuffle(items)
-    choice = dict(session.get("train", {}))
-    choice.pop("items", None)
-    choice.pop("started_at", None)
-    return _start_training(items, choice)
+    # Keep linked questions together: a question that continues the previous
+    # one ("eelmise küsimuse ...") brings that question along, in order.
+    groups = []
+    for r in wrong:
+        group = [[r["set_id"], int(r["id"])]]
+        if r.get("linked_prev"):
+            group.insert(0, [r["set_id"], int(r["id"]) - 1])
+        groups.append(group)
+    random.shuffle(groups)
+    items, seen = [], set()
+    for g in groups:
+        for it in g:
+            if tuple(it) not in seen:
+                seen.add(tuple(it))
+                items.append(it)
+    return _start_training(items, get_training() or {})
 
 
 # --------------------------------------------------------------------------
@@ -889,6 +1085,11 @@ def words_view():
         set_labels=set_labels,
         num_open=sum(1 for w in words if not w["learned"]),
     )
+
+
+@app.context_processor
+def inject_preload():
+    return {"preload_running": PRELOAD["running"]}
 
 
 @app.context_processor
